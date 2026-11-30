@@ -1,14 +1,14 @@
-# Enxame — um jogo com um prompt só
+# Enxame — um jogo completo, com um prompt só
 
-O desafio do vídeo: **um prompt, um enter, zero linhas de código escritas à mão.** Sem `/init`, sem `AGENTS.md`, sem modo plan. Pasta vazia e um texto.
+Um jogo de arena que roda no navegador: você no centro, inimigos chegando em ondas, tiro no mouse. Visual neon sobre fundo preto, com rastro, partículas e a tela tremendo nas explosões.
 
-> Correção de digitação: no prompt original estava "invencerível". Aqui está "invencível". Não muda o resultado, mas num repositório público não faz sentido manter o erro.
+O desafio é o formato: **um prompt, um enter, zero linhas de código escritas à mão.** Sem `/init`, sem `AGENTS.md`, sem modo plan. Pasta vazia e um texto.
+
+> Correção: no prompt original estava "invencerível". Aqui está "invencível". Não muda o resultado, mas não faz sentido manter o erro.
 
 ---
 
 ## O prompt
-
-Deixe isto num arquivo de texto antes de ligar a câmera. Na gravação você só cola e aperta enter.
 
 ```text
 Crie um jogo completo chamado Enxame, em um único arquivo jogo.html que eu possa abrir com dois cliques, sem servidor e sem internet.
@@ -74,33 +74,25 @@ Quando terminar, me diga em uma linha como abrir e quais são os controles.
 
 ## Por que o prompt é assim
 
-Três partes fazem a diferença entre um resultado sem graça e um que impressiona.
+Essa é a parte que dá para levar para os seus próprios prompts.
 
-**A seção do capricho é a mais importante e é a que quase ninguém escreve.** Partícula, tela tremendo e piscada branca no impacto são o que fazem um jogo simples parecer caro. Sem pedir isso, sai um jogo funcional e morto.
+**A seção do capricho é a mais importante, e é a que quase ninguém escreve.** Partícula no impacto, tela tremendo, inimigo piscando branco ao levar tiro: é isso que faz um jogo simples parecer caro. Se você não pedir, sai um jogo que funciona perfeitamente e é completamente sem graça. O mesmo vale fora de jogo — a diferença entre uma interface morta e uma gostosa de usar costuma estar em detalhes que ninguém pede.
 
-**"Não me faça perguntas"** evita que ele pare no meio esperando resposta, que é o que mais atrapalha uma gravação de um prompt só.
+**"Não me faça perguntas"** evita que ele pare no meio esperando você responder qual biblioteca usar. Para um prompt único, isso é essencial.
 
-**Arquivo único sem servidor** é o que permite abrir com dois cliques na frente da câmera, sem explicar terminal nenhum.
+**Arquivo único sem servidor** é o que permite abrir com dois cliques. Nada de instalar, nada de terminal.
 
----
-
-## O plano B, que também é um prompt só
-
-Se o jogo vier sem graça, o conserto quase sempre é o mesmo. Use **uma vez só**, porque o formato do vídeo depende disso.
-
-```text
-O jogo funciona, mas está sem graça de jogar. Sem mudar as regras, capricha na sensação: deixa a tela tremer de verdade nas explosões, bota mais partículas e mais rápidas, faz o inimigo piscar branco e ser empurrado quando leva tiro, e ajusta a primeira onda para ser fácil e a dificuldade subir devagar. Me diga o que você mudou.
-```
+**A seção do que não fazer** é curta e específica. "Jogo original de inspiração retrô" é instrução clara; "seja criativo" não é.
 
 ---
 
 ## O que costuma sair capenga
 
-| Problema comum | Como aparece no jogo |
+| Problema | Como aparece no jogo |
 | --- | --- |
 | Capricho pela metade | Tem partícula, mas a tela não treme, ou o inimigo não pisca ao levar tiro |
 | Dificuldade errada | Ou é fácil demais nas primeiras ondas, ou vira impossível na terceira |
-| Som estridente | O som gerado por código sai alto e áspero. Teste com fone antes de gravar |
+| Som estridente | Som gerado por código sai alto e áspero. Teste com fone e ajuste o volume |
 | Rastro exagerado | O preto semitransparente fica fraco demais e a tela vira um borrão |
 | O divisor | O inimigo que se divide é o que mais quebra, às vezes dividindo infinitamente |
 
@@ -117,6 +109,20 @@ O jogo funciona, mas está sem graça de jogar. Sem mudar as regras, capricha na
 
 ---
 
-## Conselho de produção
+## Se vier sem graça, um prompt conserta
 
-Rode o prompt uma vez **antes** de ligar a câmera, só para saber o que vem. Depois apague tudo e rode de novo gravando. Você não está enganando ninguém, é o mesmo prompt, mas chega na gravação sabendo onde olhar e onde reagir. Isso economiza mais tempo de edição do que qualquer outra coisa.
+Use este, e use **uma vez só**:
+
+```text
+O jogo funciona, mas está sem graça de jogar. Sem mudar as regras, capricha na sensação: deixa a tela tremer de verdade nas explosões, bota mais partículas e mais rápidas, faz o inimigo piscar branco e ser empurrado quando leva tiro, e ajusta a primeira onda para ser fácil e a dificuldade subir devagar. Me diga o que você mudou.
+```
+
+Repare que ele diz **o que não mexer** ("sem mudar as regras"). Sem isso, o pedido de "melhorar" costuma virar reescrita, e aí você perde o que já estava bom.
+
+---
+
+## Uma expectativa honesta
+
+O resultado varia bastante conforme o modelo que você estiver usando. A base — movimento, tiro, colisão, ondas, pontuação, telas de início e fim — quase sempre sai funcionando. O capricho é que sai pela metade com frequência.
+
+Se o seu ficar diferente do que você viu no vídeo, está normal. O prompt leva ao mesmo lugar, não ao mesmo arquivo.

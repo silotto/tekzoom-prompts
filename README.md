@@ -1,51 +1,69 @@
 # Prompts do TekZoom
 
-Os prompts que eu uso nos vídeos do canal, do jeito que eu uso. Nada de prompt genérico de "aja como um especialista": são os textos reais que foram para o OpenCode e viraram projeto funcionando na tela.
+Aqui estão os prompts que aparecem nos vídeos do canal, inteiros e do jeito que foram usados. Nada de prompt genérico de "aja como um especialista": são os textos reais que foram para o OpenCode e viraram projeto funcionando.
 
-Cada pasta tem o `AGENTS.md` do projeto e os prompts na ordem em que foram usados, com o motivo de cada parte estar ali.
+Se você assistiu a um vídeo e quer fazer o mesmo na sua máquina, é só abrir a pasta dele, copiar e colar na ordem.
 
 Canal: [youtube.com/@tekzoom](https://www.youtube.com/@tekzoom) · [tekzoom.com.br](https://tekzoom.com.br)
 
 ---
 
+## Por onde começar
+
+Se você nunca usou o OpenCode, comece por [primeiros-passos](./primeiros-passos/). São os quatro recursos que mudam tudo: `/init`, `AGENTS.md`, modo plan e modo build. Os outros projetos partem do princípio de que você já conhece esses quatro.
+
+---
+
 ## Os projetos
 
-| Projeto | O que é | O que o vídeo ensina |
+| Pasta | O que você vai construir | O que aprende no caminho |
 | --- | --- | --- |
-| [matine](./matine/) | Catálogo de filmes gratuitos e legais do YouTube | `/init`, AGENTS.md, modo plan e build, comando personalizado, `/undo` |
-| [mesalivre](./mesalivre/) | Tablet Android virando mesa digitalizadora no Windows | Quebrar o trabalho em etapas e testar a parte arriscada primeiro |
-| [pauta](./pauta/) | Curadoria diária: RSS dos jornais vira vídeo do YouTube | **Subagentes**: três especialistas trabalhando em paralelo |
-| [enxame](./enxame/) | Um jogo de arena completo, num prompt só | O que escrever no prompt para o resultado não sair sem graça |
-| [lojademo](./lojademo/) | Projeto com 15 falhas plantadas de propósito | Revisão de código com IA, e quantos problemas ela inventa |
-| [encarte](./encarte/) | Curadoria de ofertas de Black Friday | Direção visual forte e bot do Telegram com GitHub Actions |
-| [quantas-horas](./quantas-horas/) | Extensão do Chrome: preço em horas de trabalho | Extensão MV3, shadow DOM e a regra de nunca chamar a rede |
+| [primeiros-passos](./primeiros-passos/) | Uma página de links, simples de propósito | `/init`, AGENTS.md, plan e build |
+| [contador-de-tokens](./contador-de-tokens/) | Extensão do Chrome que estima tokens e custo de um texto | Comando personalizado e `/undo` |
+| [matine](./matine/) | Catálogo de filmes gratuitos e legais do YouTube | Trabalhar dentro de regras que não podem ser quebradas |
+| [mesalivre](./mesalivre/) | Seu tablet Android virando mesa digitalizadora no Windows | Testar primeiro a parte que pode não funcionar |
+| [pauta](./pauta/) | Curadoria diária: RSS dos jornais vira vídeo do YouTube | **Subagentes**: vários especialistas em paralelo |
+| [enxame](./enxame/) | Um jogo de arena completo, com um prompt só | O que escrever para o resultado não sair sem graça |
+| [lojademo](./lojademo/) | Nada: aqui você revisa um projeto com 15 falhas plantadas | Revisão de código com IA, e o que ela inventa |
+| [encarte](./encarte/) | Site de ofertas com cara de encarte de supermercado | Direção visual forte e bot do Telegram |
+| [quantas-horas](./quantas-horas/) | Extensão do Chrome que mostra preço em horas de trabalho | Extensão MV3, shadow DOM e privacidade de verdade |
 
 ---
 
-## Como usar
+## Como usar qualquer uma das pastas
 
-Cada pasta funciona sozinha. O caminho é sempre o mesmo:
+O caminho é sempre o mesmo:
 
-1. Crie uma pasta vazia para o projeto e abra o OpenCode nela.
-2. Rode `/init` e substitua o que ele gerar pelo `AGENTS.md` da pasta aqui.
-3. Siga o `prompts.md` na ordem, colando um prompt por vez.
+1. Crie uma pasta vazia para o projeto e abra o OpenCode dentro dela.
+2. Rode `/init`, apague o que ele gerar e cole o `AGENTS.md` da pasta aqui.
+3. Abra o `prompts.md` e vá colando um prompt por vez, na ordem.
 
-O `AGENTS.md` é o que mais muda o resultado. Ele não é documentação: é a regra que o agente lê antes de cada tarefa. É onde ficam as coisas que você não quer ter que repetir em todo prompt, e é onde ficam os limites que não podem ser quebrados.
+Dois avisos honestos. O primeiro: o resultado **não vai sair idêntico ao do vídeo**. O modelo muda, a versão do OpenCode muda, e cada rodada é diferente. O prompt leva você para o mesmo lugar, não para o mesmo arquivo. O segundo: quando algo sair errado, isso é parte do processo. Cada pasta tem uma seção do que costuma dar errado e como contornar.
 
 ---
 
-## Três coisas que aprendi escrevendo estes prompts
+## O que é o AGENTS.md e por que ele importa tanto
 
-**Peça a sensação, não só a regra.** No [enxame](./enxame/), a seção do capricho (partícula, tela tremendo, piscada branca no impacto) é o que separa um jogo que funciona de um jogo gostoso de jogar. Sem pedir, sai funcional e morto.
+O `AGENTS.md` não é documentação para humano ler. É o texto que o agente lê **antes de cada tarefa**, em toda tarefa.
 
-**Faça primeiro a parte que pode não funcionar.** No [mesalivre](./mesalivre/), a primeira etapa é só a injeção de caneta no Windows, com um script de teste. Se aquilo não funcionasse, nada do resto importava.
+Isso resolve dois problemas. Ele esquece o que você falou três mensagens atrás, e você cansa de repetir as mesmas instruções. O que está no `AGENTS.md` não precisa ser repetido nunca mais.
 
-**Diga o que não fazer.** Quase todo `AGENTS.md` aqui tem uma seção de proibições, e ela costuma ser mais útil que a de requisitos. "Nunca copie código de outro app", "nunca faça chamada de rede", "não diga que funciona sem ter rodado".
+É também onde ficam os limites que não podem ser quebrados. No [matine](./matine/), por exemplo, a regra de sempre reproduzir pelo player oficial do YouTube está lá porque é ela que separa um catálogo legal de pirataria. No [quantas-horas](./quantas-horas/), a regra de nunca fazer chamada de rede está lá porque é ela que faz a extensão ser confiável.
+
+---
+
+## Três coisas que dá para levar para os seus próprios prompts
+
+**Peça a sensação, não só a regra.** No [enxame](./enxame/) existe uma seção inteira só sobre o que faz o jogo ser gostoso de jogar: partícula no impacto, tela tremendo na explosão, inimigo piscando branco ao levar tiro. Sem pedir isso, sai um jogo que funciona e é completamente sem graça. Vale para qualquer coisa, não só jogo.
+
+**Faça primeiro a parte que pode não funcionar.** No [mesalivre](./mesalivre/), a primeira etapa é só injetar a caneta no Windows, com um script de teste isolado. Se aquilo não funcionasse, nada do resto adiantaria. É mais fácil descobrir isso no começo do que depois de três horas de código.
+
+**Diga o que não fazer.** Quase todo `AGENTS.md` aqui tem uma seção de proibições, e ela costuma render mais que a de requisitos. "Nunca copie código de outro app", "nunca faça chamada de rede", "não diga que funciona sem ter rodado".
 
 ---
 
 ## Licença
 
-[MIT](./LICENSE). Pode usar, mudar e publicar à vontade, inclusive comercialmente. Se ajudar, me marca que eu gosto de ver.
+[MIT](./LICENSE). Use, modifique e publique à vontade, inclusive comercialmente. Se construir algo a partir daqui, manda para a gente, dá gosto de ver.
 
-Um aviso sobre a [lojademo](./lojademo/): aquele projeto tem falhas de segurança plantadas de propósito. Não use em produção e não copie trechos dele para projetos reais.
+Uma ressalva sobre a pasta [lojademo](./lojademo/): aquele projeto tem falhas de segurança plantadas de propósito, para servir de exercício. Não use em produção e não aproveite trechos dele em projeto real.

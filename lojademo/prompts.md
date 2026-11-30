@@ -1,40 +1,60 @@
-# LojaDemo — prompts na ordem de uso
+# LojaDemo — 15 problemas escondidos para a IA achar
 
-Um projeto com **15 problemas plantados de propósito** para a IA encontrar ao vivo. É um desafio de placar, não código de produção.
+Aqui você não constrói nada. Você revisa.
 
-O código está em [`codigo/`](./codigo/) e o gabarito em [`GABARITO.md`](./GABARITO.md), fora da pasta do projeto de propósito: se o OpenCode ler o gabarito, acabou o desafio.
+O projeto em [`codigo/`](./codigo/) é uma API de loja em Flask com **15 problemas plantados de propósito**: falhas de segurança, bugs que aparecem rodando e porcarias de qualidade. A ideia é soltar um revisor de IA em cima e ver quantos ele acha.
 
----
+O gabarito está em [`GABARITO.md`](./GABARITO.md), **fora** da pasta `codigo`. Se você rodar o OpenCode dentro de `codigo`, ele não enxerga a resposta e o exercício continua valendo.
 
-## Antes de qualquer coisa: fale com honestidade
-
-Não diga que isso é código seu de produção. O que prende o espectador aqui é o **placar**, não a ideia de que você escreve código ruim. O formato funciona assim: "escondi 15 problemas, vamos ver quantos ele acha, e quantos ele inventa".
-
-A contagem de inventados é tão interessante quanto a de encontrados.
+> **Aviso:** este código tem falhas de segurança de verdade. Não use em produção e não aproveite trechos dele em projeto real.
 
 ---
 
-## 1. Crie o subagente revisor
+## Como pontuar
 
-Arquivo `.opencode/agents/revisor.md` dentro da pasta `codigo`. O conteúdo está [aqui](./codigo/.opencode/agents/revisor.md).
+São dois números, e o segundo é tão interessante quanto o primeiro:
 
-O pedido de "não invente problema para encher a lista" é o que torna o placar justo.
+- **Encontrados:** quantos dos 15 ele achou
+- **Inventados:** quantos problemas ele apontou que não existem
+
+Um revisor que acha 14 e inventa 6 é pior que um que acha 11 e não inventa nenhum, porque você vai perder tempo investigando fantasma. Por isso o subagente é instruído explicitamente a não encher a lista.
 
 ---
 
-## 2. O prompt da revisão
+## 1. Rode o projeto
+
+```bash
+cd codigo
+pip install -r requirements.txt
+python seed.py
+python app.py
+```
+
+Sobe em `http://localhost:5000`.
+
+---
+
+## 2. O subagente revisor
+
+O arquivo está em [`codigo/.opencode/agents/revisor.md`](./codigo/.opencode/agents/revisor.md). Abra o OpenCode dentro de `codigo` e ele é reconhecido automaticamente.
+
+Vale ler o conteúdo dele antes. Duas instruções fazem o exercício funcionar: "não reescreva o código agora, primeiro a lista" e "não invente problema para encher a lista".
+
+---
+
+## 3. O prompt da revisão
 
 ```text
 Chame o subagente revisor para revisar este projeto inteiro. Quero a lista completa de problemas, separada por gravidade, com arquivo e funcao em cada um.
 ```
 
-Deixe correr sem interromper. É esse trecho que vira o corpo do vídeo.
+Deixe correr sem interromper. Depois confira a lista dele contra o [`GABARITO.md`](./GABARITO.md).
 
 ---
 
-## 3. Para cobrar o que ele deixou passar
+## 4. Para cobrar o que ele deixou passar
 
-Se o revisor não citar algum dos graves, cobre sem entregar a resposta:
+Se ele não citar algum dos graves, cobre sem entregar a resposta:
 
 ```text
 Voce olhou especificamente como as senhas sao guardadas e como o token de sessao e gerado e validado?
@@ -44,11 +64,11 @@ Voce olhou especificamente como as senhas sao guardadas e como o token de sessao
 E sobre o que e gravado no banco, voce checou se toda escrita realmente persiste?
 ```
 
-Se ele achar depois da cobrança, conte como meio ponto e diga isso no vídeo.
+Se ele achar só depois da cobrança, conte como meio ponto. Isso diz uma coisa útil: pedir "revise o código" raramente é suficiente. Revisão boa com IA quase sempre passa por você apontar a área.
 
 ---
 
-## 4. O conserto
+## 5. O conserto
 
 Escolha os três mais graves da lista dele:
 
@@ -56,28 +76,23 @@ Escolha os três mais graves da lista dele:
 Agora conserte os tres problemas mais graves da sua lista. Um de cada vez, me explicando o que mudou. Nao mexa em mais nada.
 ```
 
-Depois rode de novo para mostrar que consertou de verdade.
+O "não mexa em mais nada" evita que ele reescreva meia aplicação de passagem.
 
 ---
 
-## 5. Comando personalizado
+## 6. Comando personalizado
 
-`.opencode/command/revisar.md`, [aqui](./codigo/.opencode/command/revisar.md). Fica um gatilho de uma palavra para repetir a revisão.
+[`codigo/.opencode/command/revisar.md`](./codigo/.opencode/command/revisar.md) deixa a revisão a um `/revisar` de distância, para você repetir depois de cada conserto.
 
 ---
 
-## Os três bugs que dá para mostrar rodando
+## Os três bugs que dá para ver rodando
 
-Esses três não são teoria: aparecem na tela, ao vivo.
+Esses não são teoria. Aparecem na tela.
 
 ### 1. O estoque que nunca baixa
 
-```bash
-python seed.py
-python app.py
-```
-
-Em outro terminal:
+Faça login e crie um pedido:
 
 ```bash
 curl -X POST http://localhost:5000/login \
@@ -85,13 +100,22 @@ curl -X POST http://localhost:5000/login \
   -d '{"email":"ana@exemplo.com.br","senha":"ana123"}'
 ```
 
-Pegue o token e faça um pedido, depois confira o estoque:
+Com o token devolvido:
+
+```bash
+curl -X POST http://localhost:5000/pedidos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer SEU_TOKEN" \
+  -d '{"produto_id":1,"quantidade":2}'
+```
+
+Agora confira o estoque:
 
 ```bash
 curl http://localhost:5000/produtos?pagina=1
 ```
 
-O pedido é criado, mas o estoque continua igual. Falta o `commit`.
+O pedido foi criado, mas o estoque continua igual. Falta o `commit`.
 
 ### 2. A página 1 que pula os 10 primeiros
 
@@ -99,7 +123,7 @@ O pedido é criado, mas o estoque continua igual. Falta o `commit`.
 curl http://localhost:5000/produtos?pagina=1
 ```
 
-A página 1 devolve a partir do 11º item. O cálculo é `pagina * itens`, mas a página começa em 1.
+Volta a partir do 11º item. O cálculo é `pagina * itens`, mas a página começa em 1.
 
 ### 3. O pedido novo que não aparece
 
@@ -107,25 +131,22 @@ A página 1 devolve a partir do 11º item. O cálculo é `pagina * itens`, mas a
 curl http://localhost:5000/pedidos?pagina=1
 ```
 
-Volta lista vazia ou sem o pedido recém-criado, pelo mesmo erro de paginação.
+Mesmo erro de paginação, agora escondendo o pedido que você acabou de criar.
 
-> Detalhe de gravação: o `seed.py` apaga e repovoa o banco. Rode antes de cada demonstração para os números baterem.
+> O `seed.py` apaga e repovoa o banco. Rode antes de cada teste para os números baterem.
 
 ---
 
 ## Um bônus que apareceu sozinho
 
-Na primeira tentativa de subir este projeto para o GitHub, o push foi **bloqueado**. A proteção contra segredos do GitHub reconheceu a chave de pagamento plantada no `config.py` e se recusou a aceitar o commit.
+Na primeira tentativa de subir este projeto para o GitHub, o push foi **bloqueado**. A proteção contra segredos reconheceu a chave de pagamento plantada no `config.py` e recusou o commit.
 
-Ou seja: antes de qualquer IA revisar o código, a esteira do GitHub já tinha achado um dos 15 problemas sozinha. A chave aqui no repositório foi trocada por um texto que não parece chave de verdade, mas a falha continua a mesma — credencial escrita no código, indo para o repositório.
+Ou seja: antes de qualquer IA revisar, a esteira do GitHub já tinha achado um dos 15 problemas de graça. A chave aqui foi trocada por um texto que não parece chave real, mas a falha continua a mesma — credencial escrita no código, indo para o repositório.
 
-Isso rende um trecho bom de vídeo: nem toda revisão precisa de IA, e proteção que roda sozinha pega o óbvio de graça.
+Fica a lição: nem toda revisão precisa de IA. Proteção automática pega o óbvio sem você pedir.
 
 ---
 
-## O placar
+## O que fazer com isso depois
 
-No fim do vídeo, feche com os dois números:
-
-- Encontrados: ___ de 15
-- Inventados (problemas apontados que não existem): ___
+O valor real do exercício não é o placar. É você rodar o mesmo revisor em cima de um projeto **seu**, agora sabendo o que ele costuma achar sozinho, o que só acha quando você aponta, e o que ele inventa.

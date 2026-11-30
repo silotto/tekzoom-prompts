@@ -1,6 +1,6 @@
-# Encarte — prompts na ordem de uso
+# Encarte — site de ofertas com cara de encarte de supermercado
 
-Site de curadoria de ofertas de Black Friday com cara de encarte de supermercado. **Não é buscador**: as ofertas são conferidas à mão e vivem num JSON.
+Um site de curadoria de ofertas com visual de panfleto de mercado: papel creme, preço gigante em fonte pesada, estrela atrás do número, selo torto no canto. O oposto do site de promoção padrão.
 
 O `AGENTS.md` está [aqui](./AGENTS.md).
 
@@ -8,15 +8,17 @@ O `AGENTS.md` está [aqui](./AGENTS.md).
 
 ## A decisão que define o projeto
 
-Curadoria à mão, não raspagem automática. Isso não é preguiça, é o que torna o projeto possível: as grandes lojas brasileiras bloqueiam robô, e a API do Mercado Livre devolve 403 em `/sites/MLB/search` com frequência. Um site que promete varrer loja automaticamente quebra ao vivo na gravação, justamente no dia de maior tráfego do ano.
+As ofertas são conferidas **à mão** e ficam num JSON. Não tem robô varrendo loja.
 
-O diferencial fica em outro lugar: **o site mostra as ofertas que não prestam**. Preço que subiu, desconto de 2%, oferta sem preço antigo conferido. Nenhum site de Black Friday faz isso, porque todos ganham comissão.
+Isso não é preguiça. As grandes lojas brasileiras bloqueiam robô, e a API do Mercado Livre devolve 403 em `/sites/MLB/search` com frequência. Um site que promete varrer loja automaticamente quebra justamente no dia de maior tráfego.
+
+O diferencial fica em outro lugar: **o site mostra as ofertas que não prestam.** Preço que subiu, desconto de 2%, oferta sem preço antigo conferido. Quase nenhum site de promoção faz isso, porque todos ganham comissão por clique.
 
 ---
 
 ## Passo 0: `/init` e o AGENTS.md
 
-Rode `/init` e substitua o conteúdo pelo [`AGENTS.md`](./AGENTS.md) deste diretório.
+Crie a pasta, abra o OpenCode, rode `/init` e substitua pelo [`AGENTS.md`](./AGENTS.md) desta pasta.
 
 ---
 
@@ -36,11 +38,21 @@ Nao escreva o selo no JSON. Ele sai da conta entre preco_antes e preco_agora.
 Quando terminar, abra no navegador e me diga o que voce viu.
 ```
 
-O selo sai sempre da conta, nunca do arquivo. É isso que impede o site de mentir.
+Duas coisas valem copiar desse prompt. A primeira: **pedir os casos ruins de propósito** ("uma oferta que subiu de preço, uma sem preço antigo") garante que você vê todos os estados da interface já na primeira rodada, em vez de descobrir meses depois que o caso raro está quebrado.
+
+A segunda: **o selo nunca é escrito no arquivo**, sai sempre da conta. É isso que impede o site de mentir. Se o selo fosse um campo, uma hora alguém escreveria "DESCONTO REAL" num preço que subiu.
+
+| Situação | Selo |
+| --- | --- |
+| Desconto de 15% ou mais | DESCONTO REAL |
+| Desconto de 1% a 15% | DESCONTINHO |
+| Preço igual | NEM DESCONTO TEM |
+| Preço maior | SUBIU DE PREÇO |
+| Sem preço antigo conferido | NÃO CONFERIDO |
 
 ---
 
-## Passo 2: a tabela que nenhum site tem
+## Passo 2: a tabela do custo real
 
 ```text
 Agora a parte que nenhum site de Black Friday tem.
@@ -55,6 +67,8 @@ O titulo da secao e a pergunta que o anuncio nao responde: quanto isso custa de 
 
 Se a oferta nao tiver renovacao preenchida, ela nao entra nessa tabela.
 ```
+
+Essa é a seção mais útil do site. Hospedagem anunciada a 9 reais que renova a 40 custa, em três anos, bem mais do que a anunciada a 19 que renova a 25. O anúncio nunca mostra essa conta.
 
 ---
 
@@ -96,14 +110,12 @@ Me diga como testar localmente antes de ligar o agendamento.
 
 ---
 
-## Montar o bot do Telegram
+## Montando o bot do Telegram
 
-Faça isso antes de gravar, não ao vivo.
-
-1. **Criar o bot.** No Telegram, fale com o BotFather, mande `/newbot`, escolha nome e usuário. Ele devolve o token.
-2. **Criar o canal** e adicionar o bot como administrador com permissão de publicar.
-3. **Descobrir o id do canal.** Para canal público, o próprio `@usuario` serve.
-4. **Testar o envio:**
+1. **Criar o bot.** No Telegram, fale com o **BotFather**, mande `/newbot`, escolha nome e usuário. Ele devolve o token.
+2. **Criar o canal** e adicionar o bot como administrador, com permissão de publicar.
+3. **Descobrir o id.** Para canal público, o próprio `@usuario` já serve.
+4. **Testar:**
 
 ```bash
 curl -X POST "https://api.telegram.org/bot<TOKEN>/sendMessage" \
@@ -113,14 +125,14 @@ curl -X POST "https://api.telegram.org/bot<TOKEN>/sendMessage" \
 
 5. **Os segredos** vão em Settings → Secrets do repositório, como `TELEGRAM_TOKEN` e `TELEGRAM_CANAL`.
 
-> **Cuidado na gravação:** o token aparece na tela se você abrir o `.env` ou rodar o curl acima com o token visível. Deixe o terminal preparado antes, ou use um token descartável que você revoga depois.
-
-> **Sobre o WhatsApp:** a API oficial de negócios exige conta verificada e aprovação de template, o que não cabe no prazo de um vídeo. Por isso o Telegram leva o alerta automático, e o WhatsApp entra só como botão de compartilhar com link `wa.me`, que funciona para qualquer um sem cadastro nenhum.
+> **Sobre o WhatsApp:** a API oficial de negócios exige conta verificada e aprovação de template, o que não é viável para um projeto pessoal. Por isso o alerta automático vai pelo Telegram, e o WhatsApp entra só como botão de compartilhar com link `wa.me`, que funciona para qualquer um sem cadastro nenhum.
 
 ---
 
-## O que anotar na pesquisa das ofertas
+## Juntando as ofertas
 
-Antes de qualquer código, junte as ofertas à mão. Para cada uma: nome, loja, preço de antes, a data em que você viu esse preço, preço de agora, preço de renovação quando houver, quando acaba e o link.
+Antes de qualquer código, você precisa dos dados. Para cada oferta anote: nome, loja, preço de antes, **a data em que você viu esse preço**, preço de agora, preço de renovação quando houver, quando acaba e o link.
 
-**Tire print de tudo.** O print é a prova de que o preço de antes existiu, e é o que sustenta o selo "SUBIU DE PRECO" se alguém reclamar.
+E tire print. O print é a prova de que o preço antigo existiu, e é o que sustenta o selo "SUBIU DE PREÇO" se alguém reclamar.
+
+Oferta sem preço antigo conferido entra como NÃO CONFERIDO. Nunca invente um preço de antes para fabricar desconto: é exatamente isso que o projeto existe para denunciar.

@@ -2,9 +2,12 @@
 
 ## AVISO
 
-Este projeto tem falhas de seguranca plantadas de proposito, para um video
-sobre revisao de codigo com IA. Nao use em producao e nao copie trechos dele
-para projetos reais. A lista das falhas esta no video.
+Este projeto tem falhas de seguranca plantadas de proposito, como exercicio
+de revisao de codigo com IA. Nao use em producao e nao copie trechos dele
+para projetos reais.
+
+Sao 15 problemas. O gabarito esta em ../GABARITO.md, fora desta pasta de
+proposito: rodando o OpenCode aqui dentro, ele nao enxerga a resposta.
 
 API de uma loja pequena: cadastro de clientes, catalogo de produtos, pedidos e
 baixa de estoque. Feita em Python com Flask e SQLite, sem banco externo.
