@@ -28,6 +28,7 @@ Se você nunca usou o OpenCode, comece por [primeiros-passos](./primeiros-passos
 | [encarte](./encarte/) | Site de ofertas com cara de encarte de supermercado | Direção visual forte e bot do Telegram |
 | [quantas-horas](./quantas-horas/) | Extensão do Chrome que mostra preço em horas de trabalho | Extensão MV3, shadow DOM e privacidade de verdade |
 | [opencode-no-github](./opencode-no-github/) | Um agente morando no seu repositório, acionado por comentário | GitHub Actions, e quem pode acionar o agente |
+| [construtor-agents-md](./construtor-agents-md/) | Uma ferramenta que escreve o seu `AGENTS.md`, num arquivo HTML só | Como escrever um prompt que entrega de uma vez |
 
 ---
 
@@ -50,6 +51,8 @@ O `AGENTS.md` não é documentação para humano ler. É o texto que o agente l�
 Isso resolve dois problemas. Ele esquece o que você falou três mensagens atrás, e você cansa de repetir as mesmas instruções. O que está no `AGENTS.md` não precisa ser repetido nunca mais.
 
 É também onde ficam os limites que não podem ser quebrados. No [matine](./matine/), por exemplo, a regra de sempre reproduzir pelo player oficial do YouTube está lá porque é ela que separa um catálogo legal de pirataria. No [quantas-horas](./quantas-horas/), a regra de nunca fazer chamada de rede está lá porque é ela que faz a extensão ser confiável.
+
+Se escrever esse arquivo na mão te travar, a pasta [construtor-agents-md](./construtor-agents-md/) tem o prompt de uma ferramenta que faz as perguntas certas e monta o arquivo para você.
 
 ---
 
