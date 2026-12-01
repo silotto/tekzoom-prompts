@@ -27,6 +27,7 @@ Se você nunca usou o OpenCode, comece por [primeiros-passos](./primeiros-passos
 | [lojademo](./lojademo/) | Nada: aqui você revisa um projeto com 15 falhas plantadas | Revisão de código com IA, e o que ela inventa |
 | [encarte](./encarte/) | Site de ofertas com cara de encarte de supermercado | Direção visual forte e bot do Telegram |
 | [quantas-horas](./quantas-horas/) | Extensão do Chrome que mostra preço em horas de trabalho | Extensão MV3, shadow DOM e privacidade de verdade |
+| [opencode-no-github](./opencode-no-github/) | Um agente morando no seu repositório, acionado por comentário | GitHub Actions, e quem pode acionar o agente |
 
 ---
 

@@ -1,0 +1,47 @@
+# Workflow do OpenCode no GitHub, com trava de quem pode acionar.
+# Copie para .github/workflows/opencode.yml no seu repositório.
+#
+# A diferença em relação ao exemplo oficial está na condição `if`:
+# além de o comentário conter o gatilho, quem comentou precisa ser
+# o dono, membro da organização ou colaborador do repositório.
+
+name: opencode
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  opencode:
+    # Duas condições, e as duas precisam ser verdadeiras:
+    #   1. o comentário contém o gatilho
+    #   2. quem comentou tem vínculo com o repositório
+    #
+    # CONTRIBUTOR fica fora de propósito: quem teve um PR aceito no
+    # passado não precisa poder gastar a sua chave de API hoje.
+    if: >-
+      (contains(github.event.comment.body, '/oc') || contains(github.event.comment.body, '/opencode'))
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # troca o token OIDC por um token do GitHub App
+      contents: read    # o checkout lê o repositório
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run opencode
+        uses: anomalyco/opencode/github@latest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          model: anthropic/claude-sonnet-5-5
+
+          # Opcional: troca as palavras de acionamento.
+          # O padrão é /opencode,/oc
+          # mentions: /tekzoom
