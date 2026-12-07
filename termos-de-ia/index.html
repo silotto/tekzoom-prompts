@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Termos de IA sem mistério — TekZoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ============================================================
+   Termos de IA sem misterio - animacoes para gravacao de tela
+   HTML, CSS e JavaScript puro. Nenhuma biblioteca.
+   Palco fixo de 1920x1080 escalado para caber na janela.
+   ============================================================ */
+
+:root{
+  --bg:#07070c;
+  --bg2:#0d0d16;
+  --fg:#ffffff;
+  --dim:#8b8ba3;
+  --line:rgba(255,255,255,.1);
+  --accent:#ff3d8b;
+  --accent-soft:rgba(255,61,139,.18);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* Impact e Haettenschweiler existem no macOS e no Windows: se a Anton nao
+     carregar (internet fora na hora de gravar), o visual nao desmonta. */
+  --title:"Anton",Impact,Haettenschweiler,"Arial Narrow Bold",var(--sans);
+}
+
+/* aviso que so aparece se a fonte de titulo nao carregou */
+#fontWarn{position:absolute;top:22px;right:72px;z-index:60;display:none;
+  padding:11px 20px;border-radius:10px;background:#ff4040;color:#fff;
+  font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.06em}
+#fontWarn.show{display:block}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
+
+/* ---------- palco ---------- */
+#fit{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#stage{
+  position:relative;width:1920px;height:1080px;flex:none;
+  background:
+    radial-gradient(1100px 760px at 50% 44%,var(--accent-soft),transparent 62%),
+    radial-gradient(900px 600px at 88% 92%,rgba(255,255,255,.04),transparent 60%),
+    linear-gradient(170deg,var(--bg2),var(--bg) 62%);
+  transform-origin:center center;
+  transition:background 700ms ease;
+  overflow:hidden;
+}
+#dust{position:absolute;inset:0;pointer-events:none}
+
+/* ---------- cromo: barra de progresso, contador, marca ---------- */
+#bar{position:absolute;top:0;left:0;right:0;height:6px;background:rgba(255,255,255,.07);z-index:40}
+#barFill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#fff);
+  box-shadow:0 0 22px var(--accent);transition:width 620ms cubic-bezier(.2,.8,.2,1)}
+
+#counter{position:absolute;top:44px;left:72px;z-index:40;display:flex;align-items:baseline;gap:22px}
+#bigNum{font-family:var(--title);font-size:108px;line-height:.82;color:var(--accent);
+  text-shadow:0 0 44px var(--accent-soft);letter-spacing:1px}
+#ofN{font-family:var(--mono);font-size:19px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+
+#brand{position:absolute;bottom:40px;right:72px;z-index:40;font-family:var(--mono);
+  font-size:17px;letter-spacing:.26em;color:rgba(255,255,255,.3);text-transform:uppercase}
+
+#hint{position:absolute;bottom:40px;left:72px;z-index:40;font-family:var(--mono);
+  font-size:15px;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase;
+  transition:opacity 500ms ease}
+#hint.gone{opacity:0}
+
+/* ---------- cabecalho do termo ---------- */
+#head{position:absolute;top:196px;left:72px;right:72px;z-index:30}
+#term{font-family:var(--title);font-size:132px;line-height:.9;letter-spacing:1px;margin:0;
+  text-transform:uppercase}
+#sub{margin:18px 0 0;font-size:31px;font-weight:600;color:var(--dim);max-width:1500px;line-height:1.3}
+
+/* entrada do cabecalho */
+#head.in #term{animation:rise 740ms cubic-bezier(.16,1,.3,1) both}
+#head.in #sub{animation:rise 740ms 120ms cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+
+/* ---------- area da cena ---------- */
+#scene{position:absolute;left:72px;right:72px;top:392px;bottom:112px;z-index:20}
+
+/* ---------- pecas reutilizaveis ---------- */
+.lbl{font-family:var(--mono);font-size:17px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.key{font-family:var(--title);text-transform:uppercase;letter-spacing:1px;line-height:.98}
+.card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px}
+.mono{font-family:var(--mono)}
+.fade{opacity:0;transition:opacity 420ms ease}
+.fade.on{opacity:1}
+.pop{opacity:0;transform:scale(.88);transition:opacity 340ms ease,transform 420ms cubic-bezier(.16,1,.3,1)}
+.pop.on{opacity:1;transform:none}
+.slideL{opacity:0;transform:translateX(-46px);transition:opacity 420ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.slideL.on{opacity:1;transform:none}
+
+/* faixa de remate no pe da cena */
+.punch{position:absolute;left:0;right:0;bottom:-6px;display:flex;align-items:center;gap:20px;
+  opacity:0;transform:translateY(16px);transition:opacity 500ms ease,transform 600ms cubic-bezier(.16,1,.3,1)}
+.punch.on{opacity:1;transform:none}
+.punch i{display:block;width:8px;height:46px;border-radius:4px;background:var(--accent);flex:none;
+  box-shadow:0 0 20px var(--accent)}
+.punch span{font-size:34px;font-weight:800;letter-spacing:-.01em}
+.punch b{color:var(--accent)}
+
+/* nota de rodape discreta */
+.note{position:absolute;right:0;bottom:-6px;font-family:var(--mono);font-size:15px;
+  color:rgba(255,255,255,.26);letter-spacing:.06em}
+
+/* ============================================================
+   1. TOKEN
+   ============================================================ */
+.tk-wrap{position:absolute;inset:0}
+.tk-line{position:absolute;top:8px;left:0;font-size:62px;font-weight:800;letter-spacing:-.015em;white-space:nowrap}
+.tk-piece{display:inline-block;transition:transform 640ms cubic-bezier(.16,1,.3,1),color 400ms ease}
+.tk-cut .tk-piece{color:var(--accent)}
+.tk-cut .tk-piece:nth-child(even){color:#fff}
+.tk-boxes{position:absolute;top:150px;left:0;display:flex;gap:16px;flex-wrap:wrap;max-width:1180px}
+.tk-box{padding:20px 26px;border-radius:14px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);font-size:40px;font-weight:800;position:relative;
+  opacity:0;transform:translateY(-34px) scale(.9);
+  transition:opacity 300ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.tk-box.on{opacity:1;transform:none}
+.tk-box u{position:absolute;top:-13px;left:12px;font-family:var(--mono);font-size:14px;
+  color:var(--accent);text-decoration:none;background:var(--bg);padding:0 7px;border-radius:6px}
+.tk-meter{position:absolute;top:150px;right:0;width:470px;text-align:right}
+.tk-count{font-family:var(--title);font-size:170px;line-height:.82;color:var(--accent);
+  text-shadow:0 0 54px var(--accent-soft)}
+.tk-count small{font-family:var(--title);font-size:52px;color:#fff;margin-left:14px}
+.tk-cmp{position:absolute;top:344px;left:0;display:flex;gap:84px}
+.tk-cmp .lbl{margin-bottom:9px}
+.tk-n{margin-top:13px;font-family:var(--mono);font-size:21px;font-weight:700;color:var(--accent)}
+.tk-cmp>div{opacity:0;transform:translateY(20px);transition:opacity 400ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.tk-cmp>div.on{opacity:1;transform:none}
+.tk-cmp .w{font-size:40px;font-weight:800;margin-bottom:12px}
+.tk-chips{display:flex;gap:9px}
+.tk-chip{padding:9px 15px;border-radius:9px;background:var(--accent);color:#07070c;
+  font-family:var(--mono);font-size:19px;font-weight:700}
+.tk-chip.g{background:rgba(255,255,255,.14);color:#fff}
+
+/* ============================================================
+   2. JANELA DE CONTEXTO
+   ============================================================ */
+.cx-glass{position:absolute;left:40px;top:0;width:470px;height:470px;
+  border:3px solid rgba(255,255,255,.2);border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.06))}
+.cx-limit{position:absolute;left:40px;top:-4px;width:470px;border-top:3px dashed var(--accent)}
+.cx-limit u{position:absolute;right:0;top:-34px;font-family:var(--mono);font-size:16px;
+  letter-spacing:.2em;color:var(--accent);text-decoration:none;text-transform:uppercase}
+.cx-stack{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;padding:10px;gap:8px}
+.cx-brick{height:52px;border-radius:10px;background:var(--accent);color:#07070c;
+  display:flex;align-items:center;padding:0 18px;font-weight:800;font-size:21px;flex:none;
+  opacity:0;transform:translateY(-130px);
+  transition:opacity 260ms ease,transform 540ms cubic-bezier(.16,1,.3,1)}
+.cx-brick.on{opacity:1;transform:none}
+.cx-brick.old{background:rgba(255,255,255,.16);color:rgba(255,255,255,.55)}
+.cx-brick.gone{opacity:0;transform:translateY(150px) rotate(-7deg)}
+.cx-ghost{position:absolute;left:540px;top:356px;display:flex;flex-direction:column;gap:12px}
+.cx-ghost div{font-family:var(--mono);font-size:20px;color:rgba(255,255,255,.3);
+  opacity:0;transform:translateX(-26px);transition:opacity 500ms ease,transform 600ms ease}
+.cx-ghost div.on{opacity:1;transform:none}
+.cx-ghost s{color:var(--accent);text-decoration:none}
+.cx-right{position:absolute;left:600px;top:10px;right:0}
+.cx-big{font-family:var(--title);font-size:92px;line-height:1.02;max-width:980px}
+.cx-big em{color:var(--accent);font-style:normal}
+.cx-rows{margin-top:40px;display:flex;flex-direction:column;gap:20px}
+.cx-row{display:flex;align-items:center;gap:20px;font-size:28px;font-weight:600;
+  opacity:0;transform:translateX(30px);transition:opacity 420ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.cx-row.on{opacity:1;transform:none}
+.cx-row b{font-family:var(--mono);font-size:21px;padding:8px 14px;border-radius:9px;
+  background:var(--accent);color:#07070c;flex:none}
+.cx-row.off b{background:rgba(255,255,255,.14);color:#fff}
+
+/* ============================================================
+   3. EMBEDDING
+   ============================================================ */
+.em-field{position:absolute;left:0;top:0;width:1030px;height:470px;
+  border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.02);overflow:hidden}
+.em-field::before,.em-field::after{content:"";position:absolute;background:rgba(255,255,255,.07)}
+.em-field::before{left:0;right:0;top:50%;height:1px}
+.em-field::after{top:0;bottom:0;left:50%;width:1px}
+.em-dot{position:absolute;display:flex;align-items:center;gap:11px;transform:translate(-50%,-50%) scale(.6);
+  opacity:0;transition:opacity 380ms ease,transform 700ms cubic-bezier(.16,1,.3,1),left 900ms cubic-bezier(.16,1,.3,1),top 900ms cubic-bezier(.16,1,.3,1)}
+.em-dot.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.em-dot i{width:17px;height:17px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 20px var(--accent);flex:none}
+.em-dot span{font-size:25px;font-weight:700;white-space:nowrap}
+.em-dot.g i{background:#3ddc97;box-shadow:0 0 20px #3ddc97}
+.em-dot.b i{background:#4ea8ff;box-shadow:0 0 20px #4ea8ff}
+.em-ring{position:absolute;border:2px dashed rgba(255,255,255,.22);border-radius:999px;
+  transform:translate(-50%,-50%) scale(.7);opacity:0;
+  transition:opacity 500ms ease,transform 700ms cubic-bezier(.16,1,.3,1)}
+.em-ring.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.em-ring u{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:var(--bg);
+  padding:2px 12px;border-radius:7px;font-family:var(--mono);font-size:15px;
+  letter-spacing:.16em;color:rgba(255,255,255,.55);text-decoration:none;text-transform:uppercase;white-space:nowrap}
+.em-link{position:absolute;height:2px;background:var(--accent);transform-origin:left center;
+  opacity:0;transition:opacity 400ms ease,width 600ms cubic-bezier(.16,1,.3,1)}
+.em-link.on{opacity:1}
+.em-link.far{background:rgba(255,255,255,.3)}
+/* etiqueta solta: fica reta mesmo com a linha inclinada */
+.em-tag{position:absolute;transform:translate(-50%,-50%);font-family:var(--mono);font-size:18px;
+  font-weight:700;color:var(--accent);background:var(--bg);padding:4px 13px;border-radius:8px;
+  white-space:nowrap;opacity:0;transition:opacity 420ms ease;border:1px solid var(--accent)}
+.em-tag.on{opacity:1}
+.em-tag.dim{color:rgba(255,255,255,.65);border-color:rgba(255,255,255,.3)}
+.em-side{position:absolute;right:0;top:0;width:580px}
+.em-vec{font-family:var(--mono);font-size:22px;line-height:2;color:var(--dim);white-space:nowrap;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:24px 26px;
+  opacity:0;transform:translateY(20px);transition:opacity 420ms ease,transform 520ms ease}
+.em-vec.on{opacity:1;transform:none}
+.em-vec b{color:var(--accent)}
+.em-vec v{color:#fff;display:inline-block;min-width:3.9em}
+.em-note{margin-top:28px;font-size:27px;font-weight:600;color:var(--dim);line-height:1.35;
+  opacity:0;transition:opacity 500ms ease}
+.em-note.on{opacity:1}
+
+/* ============================================================
+   4. RAG
+   ============================================================ */
+.rg-col{position:absolute;top:0;width:300px}
+.rg-col h4{margin:0 0 20px;font-family:var(--mono);font-size:16px;letter-spacing:.2em;
+  color:var(--dim);text-transform:uppercase;font-weight:400}
+.rg-q{padding:26px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid var(--line);
+  font-size:27px;font-weight:700;line-height:1.3}
+.rg-docs{display:flex;flex-direction:column;gap:11px}
+.rg-doc{height:56px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid var(--line);
+  display:flex;align-items:center;padding:0 18px;gap:14px;font-family:var(--mono);font-size:19px;
+  color:var(--dim);transition:all 450ms cubic-bezier(.16,1,.3,1)}
+.rg-doc i{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.2);flex:none;transition:all 400ms ease}
+.rg-doc.hit{background:var(--accent-soft);border-color:var(--accent);color:#fff;transform:translateX(16px)}
+.rg-doc.hit i{background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.rg-chunks{display:flex;flex-direction:column;gap:13px}
+.rg-chunk{padding:17px 20px;border-radius:12px;background:var(--accent);color:#07070c;
+  font-size:20px;font-weight:700;line-height:1.25;
+  opacity:0;transform:translateX(-30px) scale(.94);
+  transition:opacity 340ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.rg-chunk.on{opacity:1;transform:none}
+.rg-model{width:250px;height:250px;border-radius:50%;border:3px solid var(--line);
+  display:grid;place-items:center;text-align:center;background:rgba(255,255,255,.03);
+  transition:all 600ms ease}
+.rg-model.hot{border-color:var(--accent);box-shadow:0 0 70px var(--accent-soft)}
+.rg-model span{font-family:var(--title);font-size:36px;line-height:1.05}
+.rg-ans{padding:26px;border-radius:16px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45);
+  font-size:26px;font-weight:700;line-height:1.3;
+  opacity:0;transform:translateY(22px);transition:opacity 420ms ease,transform 520ms ease}
+.rg-ans.on{opacity:1;transform:none}
+.rg-ans u{display:block;margin-top:14px;font-family:var(--mono);font-size:17px;
+  color:#3ddc97;text-decoration:none}
+.rg-arrow{position:absolute;top:150px;height:2px;background:rgba(255,255,255,.18)}
+.rg-arrow::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;
+  border-left-color:rgba(255,255,255,.3)}
+.rg-arrow.on{background:var(--accent)}
+.rg-arrow.on::after{border-left-color:var(--accent)}
+
+/* ============================================================
+   5. TOOL CALLING
+   ============================================================ */
+.tc-brain{position:absolute;left:0;top:28px;width:330px;height:330px;border-radius:50%;
+  border:3px solid var(--line);display:grid;place-items:center;text-align:center;
+  background:rgba(255,255,255,.03);transition:all 500ms ease}
+.tc-brain.hot{border-color:var(--accent);box-shadow:0 0 70px var(--accent-soft)}
+.tc-brain span{font-family:var(--title);font-size:42px;line-height:1.02}
+.tc-brain small{display:block;margin-top:12px;font-family:var(--mono);font-size:18px;
+  color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-weight:400}
+.tc-ask{position:absolute;left:0;top:-8px;font-size:30px;font-weight:700;
+  opacity:0;transform:translateY(-16px);transition:all 420ms ease}
+.tc-ask.on{opacity:1;transform:none}
+.tc-nope{position:absolute;left:356px;top:62px;padding:18px 24px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:26px;font-weight:700;
+  opacity:0;transform:scale(.9);transition:all 400ms cubic-bezier(.16,1,.3,1)}
+.tc-nope.on{opacity:1;transform:none}
+.tc-menu{position:absolute;left:380px;top:0;display:flex;flex-direction:column;gap:12px}
+.tc-tool{padding:16px 22px;border-radius:12px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);font-family:var(--mono);font-size:21px;color:var(--dim);
+  opacity:0;transform:translateX(-24px);transition:all 420ms cubic-bezier(.16,1,.3,1)}
+.tc-tool.on{opacity:1;transform:none}
+.tc-tool.pick{background:var(--accent);color:#07070c;border-color:var(--accent);font-weight:700;
+  box-shadow:0 0 34px var(--accent-soft)}
+.tc-call{position:absolute;left:700px;top:40px;width:560px;padding:26px 30px;border-radius:16px;
+  background:#05050a;border:1px solid var(--accent);font-family:var(--mono);font-size:24px;
+  line-height:1.65;opacity:0;transform:translateY(20px);transition:all 460ms cubic-bezier(.16,1,.3,1)}
+.tc-call.on{opacity:1;transform:none}
+.tc-call k{color:var(--accent)}
+.tc-call v{color:#3ddc97}
+.tc-call u{position:absolute;top:-15px;left:22px;background:var(--bg);padding:0 10px;
+  font-size:15px;letter-spacing:.2em;color:var(--accent);text-decoration:none;text-transform:uppercase}
+.tc-real{position:absolute;left:1330px;top:48px;width:330px;text-align:center}
+.tc-clock{width:150px;height:150px;margin:0 auto;border-radius:50%;border:3px solid var(--accent);
+  display:grid;place-items:center;font-family:var(--mono);font-size:34px;font-weight:700;
+  opacity:0;transform:scale(.8);transition:all 500ms cubic-bezier(.16,1,.3,1)}
+.tc-clock.on{opacity:1;transform:none}
+.tc-real p{margin:20px 0 0;font-family:var(--mono);font-size:18px;letter-spacing:.14em;
+  color:var(--dim);text-transform:uppercase;opacity:0;transition:opacity 420ms ease}
+.tc-real p.on{opacity:1}
+.tc-back{position:absolute;left:700px;top:272px;width:960px;padding:24px 30px;border-radius:16px;
+  background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45);font-size:28px;font-weight:700;
+  opacity:0;transform:translateY(20px);transition:all 460ms ease}
+.tc-back.on{opacity:1;transform:none}
+
+/* ============================================================
+   6. MCP
+   ============================================================ */
+.mc-half{position:absolute;top:0;width:800px}
+.mc-half h4{margin:0 0 26px;font-family:var(--mono);font-size:17px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:400}
+.mc-mess{position:relative;height:300px}
+.mc-node{position:absolute;padding:13px 19px;border-radius:11px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);font-family:var(--mono);font-size:19px;white-space:nowrap}
+.mc-node.app{background:rgba(255,255,255,.1);font-weight:700}
+.mc-hub{position:absolute;left:50%;top:150px;transform:translate(-50%,-50%);
+  padding:20px 34px;border-radius:14px;background:var(--accent);color:#07070c;
+  font-family:var(--title);font-size:34px;letter-spacing:1px;
+  box-shadow:0 0 50px var(--accent-soft);z-index:3}
+.mc-svg{position:absolute;inset:0;overflow:visible}
+.mc-svg path{fill:none;stroke-width:2;stroke-linecap:round}
+.mc-tangle path{stroke:rgba(255,120,120,.4)}
+.mc-clean path{stroke:var(--accent);opacity:.75}
+.mc-three{position:absolute;left:0;right:0;top:336px;display:flex;gap:26px}
+.mc-card{flex:1;padding:28px 30px;border-radius:18px;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);
+  opacity:0;transform:translateY(24px);transition:all 500ms cubic-bezier(.16,1,.3,1)}
+.mc-card.on{opacity:1;transform:none}
+.mc-card h5{margin:0 0 12px;font-family:var(--title);font-size:42px;color:var(--accent);letter-spacing:1px}
+.mc-card p{margin:0;font-size:25px;font-weight:600;color:var(--dim);line-height:1.3}
+.mc-badge{position:absolute;right:0;bottom:-2px;font-family:var(--mono);font-size:16px;
+  letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+  opacity:0;transition:opacity 500ms ease}
+.mc-badge.on{opacity:1}
+
+/* ============================================================
+   7. AGENTE
+   ============================================================ */
+.ag-goal{position:absolute;left:0;top:-10px;max-width:430px;padding:20px 26px;border-radius:15px;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);font-size:27px;font-weight:700}
+.ag-goal u{display:block;font-family:var(--mono);font-size:15px;letter-spacing:.2em;
+  color:var(--accent);text-decoration:none;text-transform:uppercase;margin-bottom:9px}
+.ag-loop{position:absolute;left:140px;top:140px;width:330px;height:330px}
+.ag-ring{position:absolute;inset:0;border:2px dashed rgba(255,255,255,.16);border-radius:50%}
+.ag-st{position:absolute;padding:15px 22px;border-radius:12px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);font-family:var(--title);font-size:30px;letter-spacing:1px;
+  transform:translate(-50%,-50%);transition:all 340ms ease;white-space:nowrap}
+.ag-st.hot{background:var(--accent);color:#07070c;border-color:var(--accent);
+  box-shadow:0 0 38px var(--accent-soft)}
+.ag-lap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.ag-lap b{display:block;font-family:var(--title);font-size:84px;line-height:.9;color:var(--accent)}
+.ag-lap u{font-family:var(--mono);font-size:15px;letter-spacing:.2em;color:var(--dim);
+  text-decoration:none;text-transform:uppercase}
+.ag-list{position:absolute;left:580px;top:76px;right:0}
+.ag-item{display:flex;align-items:center;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);
+  font-size:27px;font-weight:600;color:var(--dim);transition:all 420ms ease}
+.ag-item i{width:34px;height:34px;border-radius:9px;border:2px solid rgba(255,255,255,.2);flex:none;
+  display:grid;place-items:center;font-size:21px;color:transparent;transition:all 340ms ease}
+.ag-item.done{color:#fff}
+.ag-item.done i{background:#3ddc97;border-color:#3ddc97;color:#07070c}
+.ag-item.now i{border-color:var(--accent);box-shadow:0 0 22px var(--accent-soft)}
+.ag-obs{position:absolute;left:580px;top:388px;right:0;font-family:var(--mono);font-size:23px;
+  color:var(--dim);min-height:2.6em;line-height:1.3}
+.ag-obs b{color:var(--accent)}
+.ag-cmp{position:absolute;left:580px;top:470px;right:0;display:flex;gap:20px;
+  opacity:0;transition:opacity 500ms ease}
+.ag-cmp.on{opacity:1}
+.ag-cmp div{flex:1;padding:18px 22px;border-radius:13px;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);font-size:23px;font-weight:600}
+.ag-cmp b{color:var(--accent)}
+
+/* ============================================================
+   8. SKILL
+   ============================================================ */
+.sk-shelf{position:absolute;left:0;top:0;width:700px;display:flex;flex-direction:column;gap:15px}
+.sk-fold{padding:20px 24px;border-radius:14px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);transition:all 480ms cubic-bezier(.16,1,.3,1)}
+.sk-fold .nm{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--dim);transition:color 400ms ease}
+.sk-fold .ds{font-size:20px;color:rgba(255,255,255,.34);margin-top:7px;line-height:1.3;transition:color 400ms ease}
+.sk-fold.lit{background:var(--accent-soft);border-color:var(--accent)}
+.sk-fold.lit .nm{color:#fff}
+.sk-fold.lit .ds{color:rgba(255,255,255,.8)}
+.sk-fold.open{transform:translateX(22px)}
+.sk-task{position:absolute;left:0;top:368px;width:700px;padding:22px 26px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:27px;font-weight:700;
+  opacity:0;transform:translateY(18px);transition:all 450ms ease}
+.sk-task.on{opacity:1;transform:none}
+.sk-task u{display:block;font-family:var(--mono);font-size:15px;letter-spacing:.2em;
+  color:var(--accent);text-decoration:none;text-transform:uppercase;margin-bottom:9px}
+.sk-tiers{position:absolute;right:0;top:0;width:940px;display:flex;flex-direction:column;gap:18px}
+.sk-tier{position:relative;padding:26px 30px;border-radius:18px;background:rgba(255,255,255,.035);
+  border:1px solid var(--line);transition:all 520ms cubic-bezier(.16,1,.3,1);opacity:.4}
+.sk-tier.on{opacity:1;background:rgba(255,255,255,.07);border-color:var(--accent);
+  box-shadow:0 0 44px var(--accent-soft)}
+.sk-tier h5{margin:0;display:flex;align-items:baseline;gap:16px}
+.sk-tier h5 b{font-family:var(--title);font-size:40px;letter-spacing:1px}
+.sk-tier h5 u{font-family:var(--mono);font-size:19px;color:var(--accent);text-decoration:none;
+  letter-spacing:.06em}
+.sk-tier p{margin:11px 0 0;font-size:24px;font-weight:600;color:var(--dim);line-height:1.32}
+.sk-tier .step{position:absolute;right:28px;top:26px;font-family:var(--title);font-size:46px;
+  color:rgba(255,255,255,.12)}
+
+/* ============================================================
+   9. ALUCINACAO
+   ============================================================ */
+.al-pair{position:absolute;left:0;right:0;top:0;display:flex;gap:40px}
+.al-card{flex:1;padding:34px 38px;border-radius:20px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);position:relative;
+  opacity:0;transform:translateY(26px);transition:all 500ms cubic-bezier(.16,1,.3,1)}
+.al-card.on{opacity:1;transform:none}
+.al-q{font-family:var(--mono);font-size:19px;letter-spacing:.14em;color:var(--dim);
+  text-transform:uppercase;margin-bottom:18px}
+.al-a{font-size:34px;font-weight:800;line-height:1.26;min-height:2.8em}
+.al-conf{margin-top:26px;display:flex;align-items:center;gap:18px}
+.al-conf .lbl{flex:none}
+.al-track{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}
+.al-bar{height:100%;width:0;background:var(--accent);box-shadow:0 0 20px var(--accent);
+  transition:width 900ms cubic-bezier(.16,1,.3,1)}
+.al-pct{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--accent);flex:none;min-width:3.4em;text-align:right}
+.al-stamp{position:absolute;right:34px;bottom:-26px;padding:13px 26px;border-radius:11px;
+  font-family:var(--title);font-size:36px;letter-spacing:2px;
+  opacity:0;transform:scale(1.5) rotate(-7deg);transition:all 420ms cubic-bezier(.16,1,.3,1)}
+.al-stamp.on{opacity:1;transform:rotate(-7deg)}
+.al-stamp.t{background:#3ddc97;color:#07070c}
+.al-stamp.f{background:#ff4040;color:#fff}
+.al-fix{position:absolute;left:0;right:0;bottom:70px;display:flex;gap:22px;
+  opacity:0;transform:translateY(20px);transition:all 520ms ease}
+.al-fix.on{opacity:1;transform:none}
+.al-fix div{flex:1;padding:20px 24px;border-radius:14px;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);font-size:24px;font-weight:600;line-height:1.3}
+.al-fix b{color:var(--accent);display:block;font-family:var(--mono);font-size:17px;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+
+/* ---------- capa e encerramento ---------- */
+.cover{position:absolute;inset:0;z-index:35;display:grid;place-items:center;text-align:center;padding:0 140px}
+.cover h1{font-family:var(--title);font-size:188px;line-height:.92;margin:0;letter-spacing:1px}
+.cover h1 em{color:var(--accent);font-style:normal}
+.cover p{font-size:38px;font-weight:600;color:var(--dim);margin:34px 0 0}
+.cover .tags{margin-top:56px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:1480px}
+.cover .tags span{padding:13px 24px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);font-family:var(--mono);font-size:24px;color:var(--dim)}
+.cover .tags span.hi{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
+.end-grid{margin-top:60px;display:flex;gap:28px;justify-content:center}
+.end-grid div{padding:30px 38px;border-radius:18px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);font-size:30px;font-weight:700;min-width:300px}
+.end-grid b{display:block;font-family:var(--title);font-size:52px;color:var(--accent);margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div id="fit">
+  <div id="stage">
+    <canvas id="dust"></canvas>
+
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="fontWarn">fonte Anton n&atilde;o carregou &middot; confira a internet antes de gravar</div>
+
+    <div id="counter">
+      <div id="bigNum">01</div>
+      <div id="ofN">termo 1 de 9</div>
+    </div>
+
+    <div id="head">
+      <h2 id="term">Token</h2>
+      <p id="sub"></p>
+    </div>
+
+    <div id="scene"></div>
+
+    <div id="hint">&larr; &rarr; navega &nbsp;·&nbsp; R repete &nbsp;·&nbsp; 1-9 pula</div>
+    <div id="brand">TekZoom</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Infra: relogio, timeline, palco
+   ============================================================ */
+
+// Escala o palco de 1920x1080 para caber na janela, mantendo a proporcao.
+function fitStage(){
+  var s = document.getElementById("stage");
+  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  s.style.transform = "scale(" + k + ")";
+}
+window.addEventListener("resize", fitStage);
+
+// Timeline simples: passos agendados em milissegundos a partir da entrada da cena.
+function Timeline(){
+  this.steps = [];
+  this.dur = 0;
+}
+Timeline.prototype.at = function(ms, fn){
+  this.steps.push({ ms: ms, fn: fn, fired: false });
+  if (ms > this.dur) this.dur = ms;
+  return this;
+};
+
+var stage   = document.getElementById("stage");
+var sceneEl = document.getElementById("scene");
+var headEl  = document.getElementById("head");
+var termEl  = document.getElementById("term");
+var subEl   = document.getElementById("sub");
+var numEl   = document.getElementById("bigNum");
+var ofNEl   = document.getElementById("ofN");
+var fillEl  = document.getElementById("barFill");
+var hintEl  = document.getElementById("hint");
+
+var current = 0;      // indice da cena atual
+var tl = null;        // timeline da cena atual
+var t0 = 0;           // instante de entrada
+var raf = null;       // handle do requestAnimationFrame
+var looping = true;   // repete a animacao da cena sozinha
+
+// Atalhos de DOM, para as cenas ficarem curtas de escrever.
+function el(tag, cls, html){
+  var n = document.createElement(tag);
+  if (cls)  n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function put(parent, tag, cls, html){
+  var n = el(tag, cls, html);
+  parent.appendChild(n);
+  return n;
+}
+function on(node){ if (node) node.classList.add("on"); }
+function off(node){ if (node) node.classList.remove("on"); }
+
+/* ---------- poeira de fundo ---------- */
+var dust = document.getElementById("dust");
+var dctx = dust.getContext("2d");
+var motes = [];
+dust.width = 1920; dust.height = 1080;
+for (var i = 0; i < 70; i++){
+  motes.push({
+    x: Math.random() * 1920,
+    y: Math.random() * 1080,
+    r: Math.random() * 2.2 + 0.7,
+    v: Math.random() * 0.26 + 0.06,
+    a: Math.random() * 0.4 + 0.08
+  });
+}
+var dustColor = "255,61,139";
+function drawDust(){
+  dctx.clearRect(0, 0, 1920, 1080);
+  for (var i = 0; i < motes.length; i++){
+    var m = motes[i];
+    m.y -= m.v;
+    if (m.y < -6){ m.y = 1086; m.x = Math.random() * 1920; }
+    dctx.beginPath();
+    dctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    dctx.fillStyle = "rgba(" + dustColor + "," + m.a + ")";
+    dctx.fill();
+  }
+}
+
+/* ============================================================
+   As cenas
+   ============================================================ */
+
+var SCENES = [];
+
+/* ---------- capa ---------- */
+SCENES.push({
+  name: "Abertura",
+  color: "#ffffff",
+  rgb: "255,255,255",
+  chrome: false,
+  build: function(root){
+    var c = put(root, "div", "cover");
+    c.style.position = "absolute";
+    c.style.inset = "-392px -72px -112px";
+    var h = put(c, "div", "");
+    put(h, "h1", "", 'ESSAS 9 PALAVRAS<br>DE <em>IA</em>, SEM MIST&Eacute;RIO');
+    put(h, "p", "", "Cada uma explicada com uma anima&ccedil;&atilde;o, em 12 minutos");
+    var tags = put(h, "div", "tags");
+    var names = ["token","janela de contexto","embedding","RAG","tool calling","MCP","agente","skill","alucina&ccedil;&atilde;o"];
+    var chips = [];
+    for (var i = 0; i < names.length; i++){
+      chips.push(put(tags, "span", "", names[i]));
+    }
+    var t = new Timeline();
+    for (var j = 0; j < chips.length; j++){
+      (function(node, k){
+        t.at(700 + k * 170, function(){
+          for (var z = 0; z < chips.length; z++) chips[z].classList.remove("hi");
+          node.classList.add("hi");
+        });
+      })(chips[j], j);
+    }
+    t.at(700 + chips.length * 170 + 900, function(){
+      for (var z = 0; z < chips.length; z++) chips[z].classList.add("hi");
+    });
+    return t;
+  }
+});
+
+/* ---------- 1. TOKEN ---------- */
+SCENES.push({
+  name: "Token",
+  sub: "O pedaço de texto que o modelo realmente lê. E o que você paga.",
+  color: "#ff3d8b",
+  rgb: "255,61,139",
+  build: function(root){
+    var w = put(root, "div", "tk-wrap");
+
+    // frase original, depois fatiada
+    var pieces = ["Intelig", "ência", " artificial", " é", " incrí", "vel"];
+    var line = put(w, "div", "tk-line");
+    var spans = [];
+    for (var i = 0; i < pieces.length; i++){
+      spans.push(put(line, "span", "tk-piece", pieces[i].replace(/ /g, "&nbsp;")));
+    }
+
+    // caixas numeradas
+    var boxes = put(w, "div", "tk-boxes");
+    var bx = [];
+    for (var j = 0; j < pieces.length; j++){
+      var b = put(boxes, "div", "tk-box", pieces[j].trim());
+      put(b, "u", "", String(j + 1));
+      bx.push(b);
+    }
+
+    // contador
+    var meter = put(w, "div", "tk-meter");
+    put(meter, "div", "lbl", "tokens nessa frase");
+    var cnt = put(meter, "div", "tk-count", '0<small>tokens</small>');
+
+    // comparacao curto x longo
+    var cmp = put(w, "div", "tk-cmp");
+    var c1 = put(cmp, "div", "");
+    put(c1, "div", "lbl", "palavra curta");
+    put(c1, "div", "w", "casa");
+    var ch1 = put(c1, "div", "tk-chips");
+    put(ch1, "span", "tk-chip g", "casa");
+    put(c1, "div", "tk-n", "1 token");
+    var c2 = put(cmp, "div", "");
+    put(c2, "div", "lbl", "palavra comprida");
+    put(c2, "div", "w", "inconstitucionalissimamente");
+    var ch2 = put(c2, "div", "tk-chips");
+    var longp = ["in", "constitu", "cional", "issima", "mente"];
+    for (var k = 0; k < longp.length; k++) put(ch2, "span", "tk-chip", longp[k]);
+    put(c2, "div", "tk-n", "5 tokens");
+
+    var p = put(w, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "O modelo n&atilde;o v&ecirc; letras nem palavras. Ele v&ecirc; <b>peda&ccedil;os</b>.");
+    put(w, "div", "note", "divis&atilde;o ilustrativa; cada modelo corta de um jeito um pouco diferente");
+
+    var t = new Timeline();
+    t.at(600,  function(){ line.classList.add("tk-cut");
+                           for (var z = 0; z < spans.length; z++) spans[z].style.transform = "translateX(" + (z * 11) + "px)"; });
+    for (var m = 0; m < bx.length; m++){
+      (function(node, idx){
+        t.at(1250 + idx * 230, function(){
+          on(node);
+          cnt.innerHTML = (idx + 1) + '<small>tokens</small>';
+        });
+      })(bx[m], m);
+    }
+    t.at(1250 + bx.length * 230 + 500, function(){ on(c1); });
+    t.at(1250 + bx.length * 230 + 1100, function(){ on(c2); });
+    t.at(1250 + bx.length * 230 + 1900, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 2. JANELA DE CONTEXTO ---------- */
+SCENES.push({
+  name: "Janela de contexto",
+  sub: "Tudo que ele consegue ler de uma vez. O que sai da janela, ele não sabe mais.",
+  color: "#ff8f3d",
+  rgb: "255,143,61",
+  build: function(root){
+    var glass = put(root, "div", "cx-glass");
+    var lim = put(root, "div", "cx-limit");
+    put(lim, "u", "", "limite do modelo");
+    var stack = put(glass, "div", "cx-stack");
+
+    var msgs = ["regra do projeto", "o seu primeiro pedido", "o arquivo que ele leu",
+                "a correção que você fez", "mais código", "o pedido de agora",
+                "o erro do terminal", "outro arquivo"];
+    var bricks = [];
+    for (var i = 0; i < msgs.length; i++){
+      bricks.push(put(stack, "div", "cx-brick", msgs[i]));
+    }
+
+    var ghost = put(root, "div", "cx-ghost");
+    var g1 = put(ghost, "div", "", 'fora da janela: <s>regra do projeto</s>');
+    var g2 = put(ghost, "div", "", 'fora da janela: <s>o seu primeiro pedido</s>');
+
+    var right = put(root, "div", "cx-right");
+    put(right, "div", "cx-big", 'A mem&oacute;ria dele<br>cabe em <em>uma tela</em>');
+    var rows = put(right, "div", "cx-rows");
+    var r1 = put(rows, "div", "cx-row", '<b>entra</b> a conversa inteira, do in&iacute;cio');
+    var r2 = put(rows, "div", "cx-row", '<b>entra</b> os arquivos que ele abriu');
+    var r3 = put(rows, "div", "cx-row off", '<b>sai</b> o que passou do limite, e ele esquece');
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "&Eacute; por isso que regra importante vai num <b>arquivo</b>, n&atilde;o num recado.");
+
+    var t = new Timeline();
+    for (var j = 0; j < bricks.length; j++){
+      (function(node, idx){
+        t.at(500 + idx * 330, function(){ on(node); });
+      })(bricks[j], j);
+    }
+    var after = 500 + bricks.length * 330;
+    t.at(after + 300, function(){ bricks[0].classList.add("old"); });
+    t.at(after + 700, function(){ bricks[0].classList.add("gone"); on(g1); });
+    t.at(after + 1100, function(){ bricks[1].classList.add("old"); });
+    t.at(after + 1500, function(){ bricks[1].classList.add("gone"); on(g2); });
+    t.at(after + 400,  function(){ on(r1); });
+    t.at(after + 800,  function(){ on(r2); });
+    t.at(after + 1400, function(){ on(r3); });
+    t.at(after + 2300, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 3. EMBEDDING ---------- */
+SCENES.push({
+  name: "Embedding",
+  sub: "Transforma significado em coordenada. Coisas parecidas ficam perto.",
+  color: "#a855f7",
+  rgb: "168,85,247",
+  build: function(root){
+    var f = put(root, "div", "em-field");
+
+    // grupos: bichos (accent), transporte (azul), comida (verde)
+    var groups = [
+      { cls: "",  ring: "bichos",     ringAt: [25, 32], items: [["gato",18,22],["cachorro",30,38],["hamster",21,44]] },
+      { cls: "b", ring: "transporte", ringAt: [73, 30], items: [["carro",66,20],["ônibus",80,34],["moto",70,41]] },
+      { cls: "g", ring: "comida",     ringAt: [45, 76], items: [["pizza",38,70],["sushi",52,82]] }
+    ];
+    var dots = {};
+    var rings = [];
+    for (var gi = 0; gi < groups.length; gi++){
+      var g = groups[gi];
+      for (var ii = 0; ii < g.items.length; ii++){
+        var it = g.items[ii];
+        var d = put(f, "div", "em-dot " + g.cls);
+        put(d, "i", "");
+        put(d, "span", "", it[0]);
+        // posicao inicial espalhada ao acaso, depois vai para o cluster
+        d.style.left = (12 + Math.random() * 76) + "%";
+        d.style.top  = (12 + Math.random() * 72) + "%";
+        d.dataset.fx = it[1];
+        d.dataset.fy = it[2];
+        dots[it[0]] = d;
+      }
+      var r = put(f, "div", "em-ring");
+      r.style.left = g.ringAt[0] + "%";
+      r.style.top  = g.ringAt[1] + "%";
+      r.style.width  = "300px";
+      r.style.height = "230px";
+      put(r, "u", "", g.ring);
+      rings.push(r);
+    }
+
+    // linhas de distancia
+    var near  = put(f, "div", "em-link");
+    var nearT = put(f, "div", "em-tag", "perto");
+    var far   = put(f, "div", "em-link far");
+    var farT  = put(f, "div", "em-tag dim", "longe");
+
+    var side = put(root, "div", "em-side");
+    var vec = put(side, "div", "em-vec",
+      '<b>gato</b> &rarr; [<v>0.21</v><v>-0.88</v><v>0.45</v>&hellip;]<br>' +
+      '<b>cachorro</b> &rarr; [<v>0.24</v><v>-0.81</v><v>0.49</v>&hellip;]<br>' +
+      '<b>carro</b> &rarr; [<v>-0.77</v><v>0.12</v><v>-0.30</v>&hellip;]');
+    var note = put(side, "div", "em-note",
+      "S&atilde;o centenas de n&uacute;meros por palavra. O que importa n&atilde;o &eacute; o valor de cada um, &eacute; a dist&acirc;ncia entre eles.");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "&Eacute; isso que deixa o computador <b>comparar significado</b>, n&atilde;o letra.");
+
+    var t = new Timeline();
+    var keys = Object.keys(dots);
+    for (var k = 0; k < keys.length; k++){
+      (function(node, idx){ t.at(400 + idx * 130, function(){ on(node); }); })(dots[keys[k]], k);
+    }
+    // migra para os clusters
+    t.at(400 + keys.length * 130 + 500, function(){
+      for (var z = 0; z < keys.length; z++){
+        var d = dots[keys[z]];
+        d.style.left = d.dataset.fx + "%";
+        d.style.top  = d.dataset.fy + "%";
+      }
+    });
+    t.at(400 + keys.length * 130 + 1500, function(){
+      for (var z = 0; z < rings.length; z++) on(rings[z]);
+    });
+    // desenha as duas linhas depois que os pontos pararam
+    t.at(400 + keys.length * 130 + 2200, function(){
+      var fb = f.getBoundingClientRect();
+      function center(node){
+        var r = node.getBoundingClientRect();
+        var dot = node.querySelector("i").getBoundingClientRect();
+        return { x: dot.left - fb.left + dot.width / 2, y: dot.top - fb.top + dot.height / 2 };
+      }
+      function draw(link, tag, a, b, push, t){
+        var p1 = center(a), p2 = center(b);
+        var dx = p2.x - p1.x, dy = p2.y - p1.y;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        link.style.left = p1.x + "px";
+        link.style.top  = p1.y + "px";
+        link.style.width = len + "px";
+        link.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+        on(link);
+        // etiqueta sobre a linha, deslocada ao longo dela e empurrada de lado,
+        // para nao cair em cima do nome das palavras
+        var nx = -dy / len, ny = dx / len;
+        tag.style.left = (p1.x + dx * t + nx * push) + "px";
+        tag.style.top  = (p1.y + dy * t + ny * push) + "px";
+        on(tag);
+      }
+      draw(near, nearT, dots["gato"], dots["cachorro"], -38, 0.82);
+      draw(far,  farT,  dots["gato"], dots["carro"],    -40, 0.42);
+    });
+    t.at(400 + keys.length * 130 + 900,  function(){ on(vec); });
+    t.at(400 + keys.length * 130 + 2700, function(){ on(note); });
+    t.at(400 + keys.length * 130 + 3400, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 4. RAG ---------- */
+SCENES.push({
+  name: "RAG",
+  sub: "Busca antes de responder. O modelo não aprendeu a resposta, ele leu na hora.",
+  color: "#3ddc97",
+  rgb: "61,220,151",
+  build: function(root){
+    // coluna 1: pergunta
+    var c1 = put(root, "div", "rg-col");
+    c1.style.left = "0px";
+    put(c1, "h4", "", "1. a pergunta");
+    var q = put(c1, "div", "rg-q", "Qual a pol&iacute;tica de f&eacute;rias da empresa?");
+
+    // coluna 2: os documentos
+    var c2 = put(root, "div", "rg-col");
+    c2.style.left = "370px";
+    put(c2, "h4", "", "2. busca nos seus documentos");
+    var docs = put(c2, "div", "rg-docs");
+    var names = ["manual-rh.pdf", "ferias-2026.md", "contrato.docx", "beneficios.pdf",
+                 "org.csv", "politica-ferias.md", "reembolso.pdf"];
+    var dnodes = [];
+    for (var i = 0; i < names.length; i++){
+      var d = put(docs, "div", "rg-doc");
+      put(d, "i", "");
+      put(d, "span", "", names[i]);
+      dnodes.push(d);
+    }
+
+    // coluna 3: trechos
+    var c3 = put(root, "div", "rg-col");
+    c3.style.left = "740px";
+    put(c3, "h4", "", "3. s&oacute; os trechos que servem");
+    var chunks = put(c3, "div", "rg-chunks");
+    var k1 = put(chunks, "div", "rg-chunk", "30 dias corridos por ano trabalhado");
+    var k2 = put(chunks, "div", "rg-chunk", "aviso de 30 dias ao gestor");
+    var k3 = put(chunks, "div", "rg-chunk", "pode dividir em at&eacute; 3 per&iacute;odos");
+
+    // coluna 4: modelo
+    var c4 = put(root, "div", "rg-col");
+    c4.style.left = "1105px";
+    c4.style.width = "250px";
+    put(c4, "h4", "", "4. agora ele responde");
+    var mod = put(c4, "div", "rg-model");
+    put(mod, "span", "", "MODELO");
+
+    // coluna 5: resposta
+    var c5 = put(root, "div", "rg-col");
+    c5.style.left = "1420px";
+    c5.style.width = "330px";
+    put(c5, "h4", "", "5. com fonte");
+    var ans = put(c5, "div", "rg-ans", "S&atilde;o 30 dias por ano, avisando o gestor com 30 dias.");
+    put(ans, "u", "", "fonte: politica-ferias.md");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "Tirar a pergunta do <b>que ele decorou</b> e colocar no <b>que voc&ecirc; tem escrito</b>.");
+
+    var t = new Timeline();
+    t.at(500, function(){ q.style.borderColor = "var(--accent)"; });
+    t.at(1100, function(){ dnodes[1].classList.add("hit"); });
+    t.at(1400, function(){ dnodes[5].classList.add("hit"); });
+    t.at(1700, function(){ dnodes[0].classList.add("hit"); });
+    t.at(2300, function(){ on(k1); });
+    t.at(2550, function(){ on(k2); });
+    t.at(2800, function(){ on(k3); });
+    t.at(3400, function(){ mod.classList.add("hot"); });
+    t.at(4000, function(){ on(ans); });
+    t.at(4700, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 5. TOOL CALLING ---------- */
+SCENES.push({
+  name: "Tool calling",
+  sub: "O modelo não executa nada. Ele pede, e o programa em volta executa.",
+  color: "#4ea8ff",
+  rgb: "78,168,255",
+  build: function(root){
+    var ask = put(root, "div", "tc-ask", "&ldquo;Que horas s&atilde;o em T&oacute;quio agora?&rdquo;");
+
+    var brain = put(root, "div", "tc-brain");
+    var bs = put(brain, "div", "");
+    put(bs, "span", "", "MODELO");
+    put(bs, "small", "", "s&oacute; escreve texto");
+
+    var nope = put(root, "div", "tc-nope", "n&atilde;o tenho rel&oacute;gio");
+
+    var menu = put(root, "div", "tc-menu");
+    var tools = ["relogio(cidade)", "calculadora(expr)", "buscar_web(termo)"];
+    var tn = [];
+    for (var i = 0; i < tools.length; i++) tn.push(put(menu, "div", "tc-tool", tools[i]));
+
+    var call = put(root, "div", "tc-call",
+      '{<br>&nbsp;&nbsp;<k>"tool"</k>: <v>"relogio"</v>,<br>' +
+      '&nbsp;&nbsp;<k>"args"</k>: { <k>"cidade"</k>: <v>"Tokyo"</v> }<br>}');
+    put(call, "u", "", "o que ele escreve de verdade");
+
+    var real = put(root, "div", "tc-real");
+    var clock = put(real, "div", "tc-clock", "03:47");
+    put(real, "p", "", "o programa executa<br>e devolve o valor real");
+
+    var back = put(root, "div", "tc-back", "&ldquo;Em T&oacute;quio agora s&atilde;o 03:47 da manh&atilde;.&rdquo;");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "Ele n&atilde;o executa, ele <b>pede</b>. Quem roda &eacute; o c&oacute;digo em volta dele.");
+
+    var t = new Timeline();
+    t.at(400,  function(){ on(ask); });
+    t.at(1000, function(){ on(nope); });
+    t.at(1700, function(){ off(nope); });
+    for (var j = 0; j < tn.length; j++){
+      (function(node, idx){ t.at(1900 + idx * 200, function(){ on(node); }); })(tn[j], j);
+    }
+    t.at(2700, function(){ tn[0].classList.add("pick"); brain.classList.add("hot"); });
+    t.at(3200, function(){ on(call); });
+    t.at(4100, function(){ on(clock); });
+    t.at(4500, function(){ on(real.querySelector("p")); });
+    t.at(5200, function(){ on(back); });
+    t.at(5900, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 6. MCP ---------- */
+SCENES.push({
+  name: "MCP",
+  sub: "Model Context Protocol: um padrão aberto para ligar modelo e ferramenta.",
+  color: "#22d3ee",
+  rgb: "34,211,238",
+  build: function(root){
+    // antes: espaguete
+    var L = put(root, "div", "mc-half");
+    L.style.left = "0px";
+    var h1 = put(L, "h4", "", "antes: um conector na m&atilde;o para cada par");
+    h1.style.color = "rgba(255,140,140,.8)";
+    var mess = put(L, "div", "mc-mess");
+    var apps = ["App A", "App B", "App C"];
+    var srv  = ["Drive", "GitHub", "Slack", "Banco"];
+    var an = [], sn = [];
+    for (var i = 0; i < apps.length; i++){
+      var a = put(mess, "div", "mc-node app", apps[i]);
+      a.style.left = "0px";
+      a.style.top = (24 + i * 100) + "px";
+      an.push(a);
+    }
+    for (var j = 0; j < srv.length; j++){
+      var s = put(mess, "div", "mc-node", srv[j]);
+      s.style.right = "0px";
+      s.style.top = (6 + j * 72) + "px";
+      sn.push(s);
+    }
+    var svg1 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg1.setAttribute("class", "mc-svg mc-tangle");
+    mess.appendChild(svg1);
+
+    // depois: um barramento
+    var R = put(root, "div", "mc-half");
+    R.style.left = "840px";
+    var h2 = put(R, "h4", "", "depois: todos falam o mesmo protocolo");
+    h2.style.color = "var(--accent)";
+    var clean = put(R, "div", "mc-mess");
+    var an2 = [], sn2 = [];
+    for (var k = 0; k < apps.length; k++){
+      var a2 = put(clean, "div", "mc-node app", apps[k]);
+      a2.style.left = "0px";
+      a2.style.top = (24 + k * 100) + "px";
+      an2.push(a2);
+    }
+    for (var m = 0; m < srv.length; m++){
+      var s2 = put(clean, "div", "mc-node", srv[m]);
+      s2.style.right = "0px";
+      s2.style.top = (6 + m * 72) + "px";
+      sn2.push(s2);
+    }
+    var hub = put(clean, "div", "mc-hub", "MCP");
+    var svg2 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg2.setAttribute("class", "mc-svg mc-clean");
+    clean.appendChild(svg2);
+
+    // os tres recursos que um servidor oferece, conforme a especificacao
+    var three = put(root, "div", "mc-three");
+    var cards = [
+      ["TOOLS", "fun&ccedil;&otilde;es que o modelo executa"],
+      ["RESOURCES", "contexto e dados para ler"],
+      ["PROMPTS", "fluxos prontos para o usu&aacute;rio"]
+    ];
+    var cn = [];
+    for (var n = 0; n < cards.length; n++){
+      var c = put(three, "div", "mc-card");
+      put(c, "h5", "", cards[n][0]);
+      put(c, "p", "", cards[n][1]);
+      cn.push(c);
+    }
+    var badge = put(root, "div", "mc-badge", "mesma ideia do LSP, dos editores de c&oacute;digo");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "Escreveu o servidor <b>uma vez</b>, qualquer app que fale MCP usa.");
+
+    // liga os nos com curvas
+    function wire(svg, from, to, host){
+      var hb = host.getBoundingClientRect();
+      var a = from.getBoundingClientRect();
+      var b = to.getBoundingClientRect();
+      var x1 = a.right - hb.left, y1 = a.top - hb.top + a.height / 2;
+      var x2 = b.left - hb.left,  y2 = b.top - hb.top + b.height / 2;
+      var mx = (x1 + x2) / 2;
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2);
+      var len = Math.abs(x2 - x1) + Math.abs(y2 - y1) + 60;
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.style.transition = "stroke-dashoffset 700ms ease";
+      svg.appendChild(path);
+      return path;
+    }
+
+    var t = new Timeline();
+    var tangle = [], neat = [];
+    t.at(300, function(){
+      svg1.innerHTML = ""; tangle = [];
+      for (var x = 0; x < an.length; x++)
+        for (var y = 0; y < sn.length; y++)
+          tangle.push(wire(svg1, an[x], sn[y], mess));
+    });
+    t.at(500, function(){
+      for (var z = 0; z < tangle.length; z++) tangle[z].style.strokeDashoffset = 0;
+    });
+    t.at(1900, function(){
+      svg2.innerHTML = ""; neat = [];
+      for (var x = 0; x < an2.length; x++) neat.push(wire(svg2, an2[x], hub, clean));
+      for (var y = 0; y < sn2.length; y++) neat.push(wire(svg2, hub, sn2[y], clean));
+    });
+    t.at(2100, function(){
+      for (var z = 0; z < neat.length; z++) neat[z].style.strokeDashoffset = 0;
+    });
+    t.at(3100, function(){ on(cn[0]); });
+    t.at(3350, function(){ on(cn[1]); });
+    t.at(3600, function(){ on(cn[2]); });
+    t.at(4100, function(){ on(badge); });
+    t.at(4700, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 7. AGENTE ---------- */
+SCENES.push({
+  name: "Agente",
+  sub: "Não é uma resposta, é um ciclo. Ele olha o resultado e decide o passo seguinte.",
+  color: "#fbbf24",
+  rgb: "251,191,36",
+  build: function(root){
+    var goal = put(root, "div", "ag-goal", "Deixe os testes passando");
+    put(goal, "u", "", "objetivo que voc&ecirc; deu");
+    goal.insertBefore(goal.lastChild, goal.firstChild);
+
+    var loop = put(root, "div", "ag-loop");
+    put(loop, "div", "ag-ring");
+    var sts = [["PENSA", 50, 0], ["AGE", 100, 50], ["OBSERVA", 50, 100], ["DECIDE", 0, 50]];
+    var sn = [];
+    for (var i = 0; i < sts.length; i++){
+      var s = put(loop, "div", "ag-st", sts[i][0]);
+      s.style.left = sts[i][1] + "%";
+      s.style.top  = sts[i][2] + "%";
+      sn.push(s);
+    }
+    var lap = put(loop, "div", "ag-lap");
+    var lapN = put(lap, "b", "", "1");
+    put(lap, "u", "", "volta");
+
+    var list = put(root, "div", "ag-list");
+    var tasks = ["rodar a su&iacute;te de testes", "ler o erro do teste que quebrou",
+                 "corrigir a fun&ccedil;&atilde;o de desconto", "rodar os testes de novo"];
+    var tnodes = [];
+    for (var j = 0; j < tasks.length; j++){
+      var it = put(list, "div", "ag-item");
+      put(it, "i", "", "&#10003;");
+      put(it, "span", "", tasks[j]);
+      tnodes.push(it);
+    }
+
+    var obs = put(root, "div", "ag-obs", "");
+    var cmp = put(root, "div", "ag-cmp");
+    put(cmp, "div", "", "<b>chatbot:</b> uma volta e para");
+    put(cmp, "div", "", "<b>agente:</b> d&aacute; voltas at&eacute; o objetivo bater");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "A diferen&ccedil;a n&atilde;o &eacute; ser mais esperto. &Eacute; <b>poder tentar de novo</b>.");
+
+    var obsTexts = [
+      "observou: <b>3 testes falharam</b>",
+      "observou: <b>erro na linha 42, desconto negativo</b>",
+      "observou: <b>c&oacute;digo alterado</b>",
+      "observou: <b>todos passaram</b> &rarr; objetivo cumprido, para aqui"
+    ];
+
+    var t = new Timeline();
+    var step = 0;
+    function cycle(lapIdx){
+      var base = 500 + lapIdx * 2000;
+      for (var s = 0; s < 4; s++){
+        (function(si){
+          t.at(base + si * 380, function(){
+            for (var z = 0; z < sn.length; z++) sn[z].classList.remove("hot");
+            sn[si].classList.add("hot");
+            lapN.textContent = String(lapIdx + 1);
+            if (si === 0 && tnodes[lapIdx]) tnodes[lapIdx].classList.add("now");
+          });
+        })(s);
+      }
+      t.at(base + 1500, function(){
+        obs.innerHTML = obsTexts[lapIdx];
+        if (tnodes[lapIdx]){
+          tnodes[lapIdx].classList.remove("now");
+          tnodes[lapIdx].classList.add("done");
+        }
+      });
+    }
+    for (var L = 0; L < 4; L++) cycle(L);
+    t.at(500 + 4 * 2000 + 200, function(){
+      for (var z = 0; z < sn.length; z++) sn[z].classList.remove("hot");
+      on(cmp);
+    });
+    t.at(500 + 4 * 2000 + 900, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 8. SKILL ---------- */
+SCENES.push({
+  name: "Skill",
+  sub: "Uma pasta de instruções que ele abre só quando a tarefa pede.",
+  color: "#fb7185",
+  rgb: "251,113,133",
+  build: function(root){
+    var shelf = put(root, "div", "sk-shelf");
+    var skills = [
+      ["pdf-processing", "Extrai texto e tabelas de PDF, preenche formul&aacute;rios."],
+      ["code-review", "Revisa diff procurando bug e risco de seguran&ccedil;a."],
+      ["data-analysis", "Limpa planilha e gera gr&aacute;fico a partir de CSV."]
+    ];
+    var fn = [];
+    for (var i = 0; i < skills.length; i++){
+      var f = put(shelf, "div", "sk-fold");
+      put(f, "div", "nm", skills[i][0]);
+      put(f, "div", "ds", skills[i][1]);
+      fn.push(f);
+    }
+
+    var task = put(root, "div", "sk-task", "&ldquo;Preenche esse formul&aacute;rio em PDF para mim&rdquo;");
+    put(task, "u", "", "a tarefa chega");
+    task.insertBefore(task.lastChild, task.firstChild);
+
+    var tiers = put(root, "div", "sk-tiers");
+    var data = [
+      ["METADADOS", "~100 tokens", "S&oacute; o nome e a descri&ccedil;&atilde;o de todas as skills, carregados no in&iacute;cio. &Eacute; o &iacute;ndice.", "1"],
+      ["O SKILL.MD", "at&eacute; ~5 mil tokens", "O corpo inteiro das instru&ccedil;&otilde;es, s&oacute; da skill que a tarefa ativou.", "2"],
+      ["OS ARQUIVOS", "sob demanda", "scripts/, references/ e assets/ entram s&oacute; quando aquele passo precisa.", "3"]
+    ];
+    var tn = [];
+    for (var j = 0; j < data.length; j++){
+      var tr = put(tiers, "div", "sk-tier");
+      var h = put(tr, "h5", "");
+      put(h, "b", "", data[j][0]);
+      put(h, "u", "", data[j][1]);
+      put(tr, "p", "", data[j][2]);
+      put(tr, "div", "step", data[j][3]);
+      tn.push(tr);
+    }
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "Conhecimento que fica <b>fora</b> da janela de contexto, at&eacute; precisar.");
+
+    var t = new Timeline();
+    t.at(400, function(){ on(tn[0]); for (var z = 0; z < fn.length; z++) fn[z].classList.add("lit"); });
+    t.at(1500, function(){ on(task); });
+    t.at(2300, function(){
+      for (var z = 0; z < fn.length; z++) fn[z].classList.remove("lit");
+      fn[0].classList.add("lit");
+      fn[0].classList.add("open");
+      off(tn[0]);
+      on(tn[1]);
+    });
+    t.at(3600, function(){ off(tn[1]); on(tn[2]); });
+    t.at(4700, function(){ on(tn[0]); on(tn[1]); });
+    t.at(5300, function(){ on(p); });
+    return t;
+  }
+});
+
+/* ---------- 9. ALUCINACAO ---------- */
+SCENES.push({
+  name: "Alucinação",
+  sub: "Ele não sabe quando não sabe. A confiança do texto não mede a verdade.",
+  color: "#f43f5e",
+  rgb: "244,63,94",
+  build: function(root){
+    var pair = put(root, "div", "al-pair");
+
+    var c1 = put(pair, "div", "al-card");
+    put(c1, "div", "al-q", "pergunta: quem criou o protocolo MCP?");
+    put(c1, "div", "al-a", "O MCP foi criado pela Anthropic e publicado como um protocolo aberto.");
+    var m1 = put(c1, "div", "al-conf");
+    put(m1, "div", "lbl", "tom do texto");
+    var tr1 = put(m1, "div", "al-track");
+    var b1 = put(tr1, "div", "al-bar");
+    var p1 = put(m1, "div", "al-pct", "0%");
+    var s1 = put(c1, "div", "al-stamp t", "VERDADE");
+
+    var c2 = put(pair, "div", "al-card");
+    put(c2, "div", "al-q", "pergunta: e qual foi a vers&atilde;o 4.2 do MCP?");
+    put(c2, "div", "al-a", "A vers&atilde;o 4.2 trouxe cache de recursos e autentica&ccedil;&atilde;o por token rotativo.");
+    var m2 = put(c2, "div", "al-conf");
+    put(m2, "div", "lbl", "tom do texto");
+    var tr2 = put(m2, "div", "al-track");
+    var b2 = put(tr2, "div", "al-bar");
+    var p2 = put(m2, "div", "al-pct", "0%");
+    var s2 = put(c2, "div", "al-stamp f", "INVENTADO");
+
+    var fix = put(root, "div", "al-fix");
+    var f1 = put(fix, "div", "", "Mandar ele <b style='display:inline'>buscar</b> antes de responder, com RAG, reduz muito. N&atilde;o zera.");
+    var f2 = put(fix, "div", "", "Pedir a <b style='display:inline'>fonte</b> junto da resposta faz voc&ecirc; conferir em 5 segundos.");
+    var f3 = put(fix, "div", "", "Perguntas com <b style='display:inline'>n&uacute;mero, nome e data</b> s&atilde;o as que mais escorregam.");
+
+    var p = put(root, "div", "punch");
+    put(p, "i", "");
+    put(p, "span", "", "Os dois textos t&ecirc;m a <b>mesma cara de certeza</b>. S&oacute; um est&aacute; certo.");
+
+    var t = new Timeline();
+    t.at(400,  function(){ on(c1); });
+    t.at(800,  function(){ on(c2); });
+    t.at(1400, function(){ b1.style.width = "96%"; p1.textContent = "96%"; });
+    t.at(1600, function(){ b2.style.width = "96%"; p2.textContent = "96%"; });
+    t.at(3000, function(){ on(s1); });
+    t.at(3500, function(){ on(s2); });
+    t.at(4300, function(){ on(p); });
+    t.at(5000, function(){ on(fix); });
+    return t;
+  }
+});
+
+/* ---------- encerramento ---------- */
+SCENES.push({
+  name: "Encerramento",
+  color: "#ffffff",
+  rgb: "255,255,255",
+  chrome: false,
+  build: function(root){
+    var c = put(root, "div", "cover");
+    c.style.position = "absolute";
+    c.style.inset = "-392px -72px -112px";
+    var h = put(c, "div", "");
+    put(h, "h1", "", 'AGORA VOC&Ecirc; <em>ENTENDE</em><br>O QUE EST&Atilde;O FALANDO');
+    put(h, "p", "", "Salva esse v&iacute;deo para quando aparecer um termo desses");
+    var g = put(h, "div", "end-grid");
+    var items = [["SALVA", "para consultar depois"], ["ENVIA", "para quem te explicou errado"], ["INSCREVE", "ter&ccedil;a, quinta e domingo"]];
+    var nodes = [];
+    for (var i = 0; i < items.length; i++){
+      var d = put(g, "div", "");
+      put(d, "b", "", items[i][0]);
+      put(d, "span", "", items[i][1]);
+      d.style.opacity = "0";
+      d.style.transform = "translateY(20px)";
+      d.style.transition = "all 500ms cubic-bezier(.16,1,.3,1)";
+      nodes.push(d);
+    }
+    var t = new Timeline();
+    for (var j = 0; j < nodes.length; j++){
+      (function(node, k){
+        t.at(700 + k * 260, function(){ node.style.opacity = "1"; node.style.transform = "none"; });
+      })(nodes[j], j);
+    }
+    return t;
+  }
+});
+
+/* ============================================================
+   Motor: troca de cena, loop, teclado
+   ============================================================ */
+
+var TERM_COUNT = 9;   // cenas numeradas, fora da capa e do encerramento
+
+function show(i){
+  if (i < 0) i = 0;
+  if (i > SCENES.length - 1) i = SCENES.length - 1;
+  current = i;
+  var sc = SCENES[i];
+
+  // cor do tema
+  stage.style.setProperty("--accent", sc.color);
+  stage.style.setProperty("--accent-soft", "rgba(" + sc.rgb + ",.18)");
+  dustColor = sc.rgb;
+
+  // cromo: some na capa e no encerramento
+  var showChrome = sc.chrome !== false;
+  headEl.style.display   = showChrome ? "block" : "none";
+  document.getElementById("counter").style.display = showChrome ? "flex" : "none";
+  sceneEl.style.display  = showChrome ? "block" : "none";
+
+  if (showChrome){
+    termEl.textContent = sc.name;
+    subEl.innerHTML = sc.sub || "";
+    numEl.textContent = (i < 10 ? "0" : "") + i;
+    ofNEl.textContent = "termo " + i + " de " + TERM_COUNT;
+    headEl.classList.remove("in");
+    void headEl.offsetWidth;   // reinicia a animacao de entrada
+    headEl.classList.add("in");
+  }
+  fillEl.style.width = (i / (SCENES.length - 1) * 100) + "%";
+
+  play();
+}
+
+function play(){
+  var sc = SCENES[current];
+  var host = (sc.chrome === false) ? sceneEl : sceneEl;
+  sceneEl.style.display = "block";
+  sceneEl.innerHTML = "";
+  tl = sc.build(sceneEl);
+  t0 = performance.now();
+}
+
+function frame(now){
+  drawDust();
+  if (tl){
+    var t = now - t0;
+    for (var i = 0; i < tl.steps.length; i++){
+      var s = tl.steps[i];
+      if (!s.fired && t >= s.ms){ s.fired = true; try { s.fn(); } catch(e){ console.error(e); } }
+    }
+    if (looping && t > tl.dur + 2600) play();
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+document.addEventListener("keydown", function(e){
+  hintEl.classList.add("gone");
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown"){ e.preventDefault(); show(current + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); show(current - 1); }
+  else if (e.key === "r" || e.key === "R"){ play(); }
+  else if (e.key === "l" || e.key === "L"){ looping = !looping; }
+  else if (e.key === "Home"){ show(0); }
+  else if (e.key >= "1" && e.key <= "9"){ show(parseInt(e.key, 10)); }
+});
+
+// clique: direita avanca, esquerda volta
+stage.addEventListener("click", function(e){
+  hintEl.classList.add("gone");
+  var r = stage.getBoundingClientRect();
+  if ((e.clientX - r.left) / r.width < 0.18) show(current - 1);
+  else show(current + 1);
+});
+
+// Avisa na tela se a fonte de titulo nao carregou, para ele ver antes de gravar
+// em vez de descobrir no vídeo pronto.
+function checkFont(){
+  try{
+    if (document.fonts && document.fonts.check && !document.fonts.check("400 40px Anton")){
+      document.getElementById("fontWarn").classList.add("show");
+    }
+  }catch(e){ /* navegador antigo: nao avisa, so segue */ }
+}
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ setTimeout(checkFont, 400); });
+} else {
+  setTimeout(checkFont, 2500);
+}
+
+fitStage();
+show(0);
+raf = requestAnimationFrame(frame);
+setTimeout(function(){ hintEl.classList.add("gone"); }, 9000);
+</script>
+</body>
+</html>

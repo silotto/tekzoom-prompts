@@ -30,6 +30,7 @@ Se você nunca usou o OpenCode, comece por [primeiros-passos](./primeiros-passos
 | [opencode-no-github](./opencode-no-github/) | Um agente morando no seu repositório, acionado por comentário | GitHub Actions, e quem pode acionar o agente |
 | [construtor-agents-md](./construtor-agents-md/) | Uma ferramenta que escreve o seu `AGENTS.md`, num arquivo HTML só | Como escrever um prompt que entrega de uma vez |
 | [skills-open-source](./skills-open-source/) | Nada: aqui você instala 5 skills prontas no seu agente | Superpowers, UI UX Pro Max, Impeccable, Planning with Files e Caveman |
+| [termos-de-ia](./termos-de-ia/) | Nada: aqui você abre uma página e entende 9 termos de IA | Token, contexto, embedding, RAG, tool calling, MCP, agente, skill, alucinação |
 | [novembro-em-resumo](./novembro-em-resumo/) | Nada: é o índice dos 13 vídeos de novembro, com o tempo de cada um no resumo | Achar o vídeo que você perdeu e a pasta de prompts dele |
 
 ---
