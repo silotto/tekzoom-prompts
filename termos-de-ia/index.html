@@ -125,13 +125,14 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .tk-box.on{opacity:1;transform:none}
 .tk-box u{position:absolute;top:-13px;left:12px;font-family:var(--mono);font-size:14px;
   color:var(--accent);text-decoration:none;background:var(--bg);padding:0 7px;border-radius:6px}
-.tk-meter{position:absolute;top:150px;right:0;width:470px;text-align:right}
-.tk-count{font-family:var(--title);font-size:170px;line-height:.82;color:var(--accent);
-  text-shadow:0 0 54px var(--accent-soft)}
-.tk-count small{font-family:var(--title);font-size:52px;color:#fff;margin-left:14px}
+.tk-meter{position:absolute;top:138px;right:0;width:470px;text-align:right}
+.tk-rule{font-family:var(--title);font-size:72px;line-height:1.02;color:#fff;
+  opacity:0;transform:translateY(18px);transition:opacity 420ms ease,transform 520ms ease}
+.tk-rule.on{opacity:1;transform:none}
+.tk-rule b{color:var(--accent);text-shadow:0 0 44px var(--accent-soft)}
 .tk-cmp{position:absolute;top:344px;left:0;display:flex;gap:84px}
 .tk-cmp .lbl{margin-bottom:9px}
-.tk-n{margin-top:13px;font-family:var(--mono);font-size:21px;font-weight:700;color:var(--accent)}
+.tk-n{margin-top:13px;font-family:var(--mono);font-size:19px;font-weight:700;color:var(--accent)}
 .tk-cmp>div{opacity:0;transform:translateY(20px);transition:opacity 400ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
 .tk-cmp>div.on{opacity:1;transform:none}
 .tk-cmp .w{font-size:40px;font-weight:800;margin-bottom:12px}
@@ -143,22 +144,25 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 /* ============================================================
    2. JANELA DE CONTEXTO
    ============================================================ */
-.cx-glass{position:absolute;left:40px;top:0;width:470px;height:470px;
+.cx-glass{position:absolute;left:40px;top:46px;width:470px;height:400px;
   border:3px solid rgba(255,255,255,.2);border-radius:22px;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.06))}
-.cx-limit{position:absolute;left:40px;top:-4px;width:470px;border-top:3px dashed var(--accent)}
-.cx-limit u{position:absolute;right:0;top:-34px;font-family:var(--mono);font-size:16px;
+.cx-limit{position:absolute;left:40px;top:42px;width:470px;border-top:3px dashed var(--accent)}
+.cx-limit u{position:absolute;right:2px;top:-30px;font-family:var(--mono);font-size:16px;
   letter-spacing:.2em;color:var(--accent);text-decoration:none;text-transform:uppercase}
-.cx-stack{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;padding:10px;gap:8px}
-.cx-brick{height:52px;border-radius:10px;background:var(--accent);color:#07070c;
-  display:flex;align-items:center;padding:0 18px;font-weight:800;font-size:21px;flex:none;
-  opacity:0;transform:translateY(-130px);
-  transition:opacity 260ms ease,transform 540ms cubic-bezier(.16,1,.3,1)}
+.cx-stack{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;padding:10px}
+.cx-brick{height:46px;margin-top:7px;border-radius:10px;background:var(--accent);color:#07070c;
+  display:flex;align-items:center;padding:0 18px;font-weight:800;font-size:20px;flex:none;
+  overflow:hidden;opacity:0;transform:translateY(-130px);
+  transition:opacity 260ms ease,transform 540ms cubic-bezier(.16,1,.3,1),
+             height 420ms ease,margin-top 420ms ease}
 .cx-brick.on{opacity:1;transform:none}
 .cx-brick.old{background:rgba(255,255,255,.16);color:rgba(255,255,255,.55)}
 .cx-brick.gone{opacity:0;transform:translateY(150px) rotate(-7deg)}
-.cx-ghost{position:absolute;left:540px;top:356px;display:flex;flex-direction:column;gap:12px}
-.cx-ghost div{font-family:var(--mono);font-size:20px;color:rgba(255,255,255,.3);
+/* depois de cair, o bloco some do empilhamento e os de cima descem */
+.cx-brick.collapsed{height:0;margin-top:0;padding-top:0;padding-bottom:0;border:0}
+.cx-ghost{position:absolute;left:40px;top:462px;width:470px;display:flex;flex-direction:column;gap:9px}
+.cx-ghost div{font-family:var(--mono);font-size:19px;color:rgba(255,255,255,.34);
   opacity:0;transform:translateX(-26px);transition:opacity 500ms ease,transform 600ms ease}
 .cx-ghost div.on{opacity:1;transform:none}
 .cx-ghost s{color:var(--accent);text-decoration:none}
@@ -216,13 +220,15 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .em-note{margin-top:28px;font-size:27px;font-weight:600;color:var(--dim);line-height:1.35;
   opacity:0;transition:opacity 500ms ease}
 .em-note.on{opacity:1}
+.em-ex{margin-top:18px;font-family:var(--mono);font-size:15px;color:rgba(255,255,255,.26)}
 
 /* ============================================================
    4. RAG
    ============================================================ */
 .rg-col{position:absolute;top:0;width:300px}
-.rg-col h4{margin:0 0 20px;font-family:var(--mono);font-size:16px;letter-spacing:.2em;
-  color:var(--dim);text-transform:uppercase;font-weight:400}
+/* altura fixa para as cinco colunas comecarem na mesma linha */
+.rg-col h4{margin:0 0 20px;height:22px;font-family:var(--mono);font-size:16px;letter-spacing:.2em;
+  color:var(--dim);text-transform:uppercase;font-weight:400;white-space:nowrap}
 .rg-q{padding:26px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid var(--line);
   font-size:27px;font-weight:700;line-height:1.3}
 .rg-docs{display:flex;flex-direction:column;gap:11px}
@@ -258,7 +264,7 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 /* ============================================================
    5. TOOL CALLING
    ============================================================ */
-.tc-brain{position:absolute;left:0;top:28px;width:330px;height:330px;border-radius:50%;
+.tc-brain{position:absolute;left:0;top:86px;width:330px;height:330px;border-radius:50%;
   border:3px solid var(--line);display:grid;place-items:center;text-align:center;
   background:rgba(255,255,255,.03);transition:all 500ms ease}
 .tc-brain.hot{border-color:var(--accent);box-shadow:0 0 70px var(--accent-soft)}
@@ -268,18 +274,18 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .tc-ask{position:absolute;left:0;top:-8px;font-size:30px;font-weight:700;
   opacity:0;transform:translateY(-16px);transition:all 420ms ease}
 .tc-ask.on{opacity:1;transform:none}
-.tc-nope{position:absolute;left:356px;top:62px;padding:18px 24px;border-radius:14px;
+.tc-nope{position:absolute;left:356px;top:120px;padding:18px 24px;border-radius:14px;
   background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:26px;font-weight:700;
   opacity:0;transform:scale(.9);transition:all 400ms cubic-bezier(.16,1,.3,1)}
 .tc-nope.on{opacity:1;transform:none}
-.tc-menu{position:absolute;left:380px;top:0;display:flex;flex-direction:column;gap:12px}
+.tc-menu{position:absolute;left:380px;top:86px;display:flex;flex-direction:column;gap:12px}
 .tc-tool{padding:16px 22px;border-radius:12px;background:rgba(255,255,255,.055);
   border:1px solid var(--line);font-family:var(--mono);font-size:21px;color:var(--dim);
   opacity:0;transform:translateX(-24px);transition:all 420ms cubic-bezier(.16,1,.3,1)}
 .tc-tool.on{opacity:1;transform:none}
 .tc-tool.pick{background:var(--accent);color:#07070c;border-color:var(--accent);font-weight:700;
   box-shadow:0 0 34px var(--accent-soft)}
-.tc-call{position:absolute;left:700px;top:40px;width:560px;padding:26px 30px;border-radius:16px;
+.tc-call{position:absolute;left:700px;top:96px;width:560px;padding:26px 30px;border-radius:16px;
   background:#05050a;border:1px solid var(--accent);font-family:var(--mono);font-size:24px;
   line-height:1.65;opacity:0;transform:translateY(20px);transition:all 460ms cubic-bezier(.16,1,.3,1)}
 .tc-call.on{opacity:1;transform:none}
@@ -287,7 +293,7 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .tc-call v{color:#3ddc97}
 .tc-call u{position:absolute;top:-15px;left:22px;background:var(--bg);padding:0 10px;
   font-size:15px;letter-spacing:.2em;color:var(--accent);text-decoration:none;text-transform:uppercase}
-.tc-real{position:absolute;left:1330px;top:48px;width:330px;text-align:center}
+.tc-real{position:absolute;left:1330px;top:104px;width:330px;text-align:center}
 .tc-clock{width:150px;height:150px;margin:0 auto;border-radius:50%;border:3px solid var(--accent);
   display:grid;place-items:center;font-family:var(--mono);font-size:34px;font-weight:700;
   opacity:0;transform:scale(.8);transition:all 500ms cubic-bezier(.16,1,.3,1)}
@@ -295,7 +301,7 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .tc-real p{margin:20px 0 0;font-family:var(--mono);font-size:18px;letter-spacing:.14em;
   color:var(--dim);text-transform:uppercase;opacity:0;transition:opacity 420ms ease}
 .tc-real p.on{opacity:1}
-.tc-back{position:absolute;left:700px;top:272px;width:960px;padding:24px 30px;border-radius:16px;
+.tc-back{position:absolute;left:700px;top:358px;width:960px;padding:24px 30px;border-radius:16px;
   background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45);font-size:28px;font-weight:700;
   opacity:0;transform:translateY(20px);transition:all 460ms ease}
 .tc-back.on{opacity:1;transform:none}
@@ -430,12 +436,13 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 
 /* ---------- capa e encerramento ---------- */
 .cover{position:absolute;inset:0;z-index:35;display:grid;place-items:center;text-align:center;padding:0 140px}
-.cover h1{font-family:var(--title);font-size:188px;line-height:.92;margin:0;letter-spacing:1px}
+.cover h1{font-family:var(--title);font-size:130px;line-height:.94;margin:0;letter-spacing:1px}
 .cover h1 em{color:var(--accent);font-style:normal}
-.cover p{font-size:38px;font-weight:600;color:var(--dim);margin:34px 0 0}
-.cover .tags{margin-top:56px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:1480px}
-.cover .tags span{padding:13px 24px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(255,255,255,.045);font-family:var(--mono);font-size:24px;color:var(--dim)}
+.cover p{font-size:36px;font-weight:600;color:var(--dim);margin:30px 0 0}
+.cover .tags{margin-top:52px;margin-bottom:34px;display:flex;flex-wrap:wrap;gap:13px;
+  justify-content:center;max-width:1680px}
+.cover .tags span{padding:11px 20px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);font-family:var(--mono);font-size:21px;color:var(--dim)}
 .cover .tags span.hi{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
 .end-grid{margin-top:60px;display:flex;gap:28px;justify-content:center}
 .end-grid div{padding:30px 38px;border-radius:18px;background:rgba(255,255,255,.05);
@@ -464,7 +471,7 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 
     <div id="scene"></div>
 
-    <div id="hint">&larr; &rarr; navega &nbsp;·&nbsp; R repete &nbsp;·&nbsp; 1-9 pula</div>
+    <div id="hint">&larr; &rarr; navega &nbsp;·&nbsp; R repete a anima&ccedil;&atilde;o &nbsp;·&nbsp; 1-9 pula para um termo</div>
     <div id="brand">TekZoom</div>
   </div>
 </div>
@@ -509,7 +516,9 @@ var current = 0;      // indice da cena atual
 var tl = null;        // timeline da cena atual
 var t0 = 0;           // instante de entrada
 var raf = null;       // handle do requestAnimationFrame
-var looping = true;   // repete a animacao da cena sozinha
+// A cena toca UMA vez e para no estado final, para ele poder explicar com calma.
+// A tecla R repete quando quiser; a tecla L liga a repeticao automatica.
+var looping = false;
 
 // Atalhos de DOM, para as cenas ficarem curtas de escrever.
 function el(tag, cls, html){
@@ -571,8 +580,8 @@ SCENES.push({
     c.style.position = "absolute";
     c.style.inset = "-392px -72px -112px";
     var h = put(c, "div", "");
-    put(h, "h1", "", 'ESSAS 9 PALAVRAS<br>DE <em>IA</em>, SEM MIST&Eacute;RIO');
-    put(h, "p", "", "Cada uma explicada com uma anima&ccedil;&atilde;o, em 12 minutos");
+    put(h, "h1", "", 'ESSES 9 TERMOS DE <em>IA</em><br>SEM MIST&Eacute;RIO');
+    put(h, "p", "", "Cada um explicado com uma anima&ccedil;&atilde;o");
     var tags = put(h, "div", "tags");
     var names = ["token","janela de contexto","embedding","RAG","tool calling","MCP","agente","skill","alucina&ccedil;&atilde;o"];
     var chips = [];
@@ -621,43 +630,41 @@ SCENES.push({
       bx.push(b);
     }
 
-    // contador
+    // o que e sempre verdade, sem afirmar contagem de nenhum modelo
     var meter = put(w, "div", "tk-meter");
-    put(meter, "div", "lbl", "tokens nessa frase");
-    var cnt = put(meter, "div", "tk-count", '0<small>tokens</small>');
+    var cnt = put(meter, "div", "tk-rule",
+      'cada peda&ccedil;o<br>desses &eacute;<br><b>1 token</b>');
 
     // comparacao curto x longo
     var cmp = put(w, "div", "tk-cmp");
     var c1 = put(cmp, "div", "");
-    put(c1, "div", "lbl", "palavra curta");
+    put(c1, "div", "lbl", "palavra comum");
     put(c1, "div", "w", "casa");
     var ch1 = put(c1, "div", "tk-chips");
     put(ch1, "span", "tk-chip g", "casa");
-    put(c1, "div", "tk-n", "1 token");
+    put(c1, "div", "tk-n", "costuma virar um peda&ccedil;o s&oacute;");
     var c2 = put(cmp, "div", "");
-    put(c2, "div", "lbl", "palavra comprida");
-    put(c2, "div", "w", "inconstitucionalissimamente");
+    put(c2, "div", "lbl", "palavra rara ou comprida");
+    put(c2, "div", "w", "anticonstitucionalissimamente");
     var ch2 = put(c2, "div", "tk-chips");
-    var longp = ["in", "constitu", "cional", "issima", "mente"];
+    var longp = ["anti", "constitu", "cional", "issima", "mente"];
     for (var k = 0; k < longp.length; k++) put(ch2, "span", "tk-chip", longp[k]);
-    put(c2, "div", "tk-n", "5 tokens");
+    put(c2, "div", "tk-n", "vira v&aacute;rios");
 
     var p = put(w, "div", "punch");
     put(p, "i", "");
     put(p, "span", "", "O modelo n&atilde;o v&ecirc; letras nem palavras. Ele v&ecirc; <b>peda&ccedil;os</b>.");
-    put(w, "div", "note", "divis&atilde;o ilustrativa; cada modelo corta de um jeito um pouco diferente");
+    put(w, "div", "note", "exemplo ilustrativo: cada modelo tem o seu tokenizador e corta diferente");
 
     var t = new Timeline();
     t.at(600,  function(){ line.classList.add("tk-cut");
                            for (var z = 0; z < spans.length; z++) spans[z].style.transform = "translateX(" + (z * 11) + "px)"; });
     for (var m = 0; m < bx.length; m++){
       (function(node, idx){
-        t.at(1250 + idx * 230, function(){
-          on(node);
-          cnt.innerHTML = (idx + 1) + '<small>tokens</small>';
-        });
+        t.at(1250 + idx * 230, function(){ on(node); });
       })(bx[m], m);
     }
+    t.at(1250 + bx.length * 230 + 200, function(){ on(cnt); });
     t.at(1250 + bx.length * 230 + 500, function(){ on(c1); });
     t.at(1250 + bx.length * 230 + 1100, function(){ on(c2); });
     t.at(1250 + bx.length * 230 + 1900, function(){ on(p); });
@@ -679,11 +686,15 @@ SCENES.push({
 
     var msgs = ["regra do projeto", "o seu primeiro pedido", "o arquivo que ele leu",
                 "a correção que você fez", "mais código", "o pedido de agora",
-                "o erro do terminal", "outro arquivo"];
+                "o erro do terminal"];
     var bricks = [];
     for (var i = 0; i < msgs.length; i++){
       bricks.push(put(stack, "div", "cx-brick", msgs[i]));
     }
+    // os dois que chegam depois, ocupando o lugar que abriu
+    // nascem recolhidos, para nao ocuparem altura antes de chegarem
+    var novos = [put(stack, "div", "cx-brick collapsed", "o próximo pedido"),
+                 put(stack, "div", "cx-brick collapsed", "mais um arquivo")];
 
     var ghost = put(root, "div", "cx-ghost");
     var g1 = put(ghost, "div", "", 'fora da janela: <s>regra do projeto</s>');
@@ -707,14 +718,20 @@ SCENES.push({
       })(bricks[j], j);
     }
     var after = 500 + bricks.length * 330;
-    t.at(after + 300, function(){ bricks[0].classList.add("old"); });
-    t.at(after + 700, function(){ bricks[0].classList.add("gone"); on(g1); });
-    t.at(after + 1100, function(){ bricks[1].classList.add("old"); });
-    t.at(after + 1500, function(){ bricks[1].classList.add("gone"); on(g2); });
+    // os dois mais antigos envelhecem, caem, e o empilhamento encolhe
+    t.at(after + 300,  function(){ bricks[0].classList.add("old"); });
+    t.at(after + 800,  function(){ bricks[0].classList.add("gone"); on(g1); });
+    t.at(after + 1250, function(){ bricks[0].classList.add("collapsed"); });
+    t.at(after + 1500, function(){ bricks[1].classList.add("old"); });
+    t.at(after + 2000, function(){ bricks[1].classList.add("gone"); on(g2); });
+    t.at(after + 2450, function(){ bricks[1].classList.add("collapsed"); });
+    // e o espaco que abriu e ocupado por mensagem nova, nao devolvido
+    t.at(after + 2900, function(){ novos[0].classList.remove("collapsed"); on(novos[0]); });
+    t.at(after + 3300, function(){ novos[1].classList.remove("collapsed"); on(novos[1]); });
     t.at(after + 400,  function(){ on(r1); });
-    t.at(after + 800,  function(){ on(r2); });
-    t.at(after + 1400, function(){ on(r3); });
-    t.at(after + 2300, function(){ on(p); });
+    t.at(after + 900,  function(){ on(r2); });
+    t.at(after + 1600, function(){ on(r3); });
+    t.at(after + 3900, function(){ on(p); });
     return t;
   }
 });
@@ -772,6 +789,7 @@ SCENES.push({
       '<b>carro</b> &rarr; [<v>-0.77</v><v>0.12</v><v>-0.30</v>&hellip;]');
     var note = put(side, "div", "em-note",
       "S&atilde;o centenas de n&uacute;meros por palavra. O que importa n&atilde;o &eacute; o valor de cada um, &eacute; a dist&acirc;ncia entre eles.");
+    put(side, "div", "em-ex", "n&uacute;meros de exemplo, s&oacute; para mostrar o formato");
 
     var p = put(root, "div", "punch");
     put(p, "i", "");
@@ -843,10 +861,10 @@ SCENES.push({
     // coluna 2: os documentos
     var c2 = put(root, "div", "rg-col");
     c2.style.left = "370px";
-    put(c2, "h4", "", "2. busca nos seus documentos");
+    put(c2, "h4", "", "2. busca nos docs");
     var docs = put(c2, "div", "rg-docs");
-    var names = ["manual-rh.pdf", "ferias-2026.md", "contrato.docx", "beneficios.pdf",
-                 "org.csv", "politica-ferias.md", "reembolso.pdf"];
+    var names = ["manual-rh.pdf", "ferias-2026.md", "contrato.docx",
+                 "politica-ferias.md", "reembolso.pdf"];
     var dnodes = [];
     for (var i = 0; i < names.length; i++){
       var d = put(docs, "div", "rg-doc");
@@ -858,7 +876,7 @@ SCENES.push({
     // coluna 3: trechos
     var c3 = put(root, "div", "rg-col");
     c3.style.left = "740px";
-    put(c3, "h4", "", "3. s&oacute; os trechos que servem");
+    put(c3, "h4", "", "3. os trechos que servem");
     var chunks = put(c3, "div", "rg-chunks");
     var k1 = put(chunks, "div", "rg-chunk", "30 dias corridos por ano trabalhado");
     var k2 = put(chunks, "div", "rg-chunk", "aviso de 30 dias ao gestor");
@@ -868,7 +886,7 @@ SCENES.push({
     var c4 = put(root, "div", "rg-col");
     c4.style.left = "1105px";
     c4.style.width = "250px";
-    put(c4, "h4", "", "4. agora ele responde");
+    put(c4, "h4", "", "4. o modelo");
     var mod = put(c4, "div", "rg-model");
     put(mod, "span", "", "MODELO");
 
@@ -876,7 +894,7 @@ SCENES.push({
     var c5 = put(root, "div", "rg-col");
     c5.style.left = "1420px";
     c5.style.width = "330px";
-    put(c5, "h4", "", "5. com fonte");
+    put(c5, "h4", "", "5. a resposta, com fonte");
     var ans = put(c5, "div", "rg-ans", "S&atilde;o 30 dias por ano, avisando o gestor com 30 dias.");
     put(ans, "u", "", "fonte: politica-ferias.md");
 
@@ -887,7 +905,7 @@ SCENES.push({
     var t = new Timeline();
     t.at(500, function(){ q.style.borderColor = "var(--accent)"; });
     t.at(1100, function(){ dnodes[1].classList.add("hit"); });
-    t.at(1400, function(){ dnodes[5].classList.add("hit"); });
+    t.at(1400, function(){ dnodes[3].classList.add("hit"); });
     t.at(1700, function(){ dnodes[0].classList.add("hit"); });
     t.at(2300, function(){ on(k1); });
     t.at(2550, function(){ on(k2); });
@@ -1186,7 +1204,7 @@ SCENES.push({
     var tiers = put(root, "div", "sk-tiers");
     var data = [
       ["METADADOS", "~100 tokens", "S&oacute; o nome e a descri&ccedil;&atilde;o de todas as skills, carregados no in&iacute;cio. &Eacute; o &iacute;ndice.", "1"],
-      ["O SKILL.MD", "at&eacute; ~5 mil tokens", "O corpo inteiro das instru&ccedil;&otilde;es, s&oacute; da skill que a tarefa ativou.", "2"],
+      ["O SKILL.MD", "~5 mil tokens recomendados", "O corpo inteiro das instru&ccedil;&otilde;es, s&oacute; da skill que a tarefa ativou.", "2"],
       ["OS ARQUIVOS", "sob demanda", "scripts/, references/ e assets/ entram s&oacute; quando aquele passo precisa.", "3"]
     ];
     var tn = [];
