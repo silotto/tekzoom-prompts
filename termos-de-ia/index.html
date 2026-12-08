@@ -504,6 +504,18 @@ function fitStage(){
 }
 window.addEventListener("resize", fitStage);
 
+// IMPORTANTE para quem for mexer neste arquivo:
+// o palco inteiro vive dentro de um transform:scale. getBoundingClientRect
+// devolve pixels DE TELA, ja multiplicados por essa escala, enquanto o SVG e
+// qualquer style.left que a gente escreve usam pixels SEM escala. Medir uma
+// coisa e desenhar na outra so coincide quando a janela e exatamente
+// 1920x1080. Em tela maior as linhas passam do lugar, em tela menor ficam
+// curtas. Entao toda medida tirada de getBoundingClientRect passa por aqui.
+function stageScale(){
+  var w = document.getElementById("stage").getBoundingClientRect().width;
+  return w > 0 ? w / 1920 : 1;
+}
+
 // Timeline simples: passos agendados em milissegundos a partir da entrada da cena.
 function Timeline(){
   this.steps = [];
@@ -827,10 +839,11 @@ SCENES.push({
     // desenha as duas linhas depois que os pontos pararam
     t.at(400 + keys.length * 130 + 2200, function(){
       var fb = f.getBoundingClientRect();
+      var k = stageScale();
       function center(node){
-        var r = node.getBoundingClientRect();
         var dot = node.querySelector("i").getBoundingClientRect();
-        return { x: dot.left - fb.left + dot.width / 2, y: dot.top - fb.top + dot.height / 2 };
+        return { x: (dot.left - fb.left + dot.width / 2) / k,
+                 y: (dot.top  - fb.top  + dot.height / 2) / k };
       }
       function draw(link, tag, a, b, push, t){
         var p1 = center(a), p2 = center(b);
@@ -1034,11 +1047,12 @@ SCENES.push({
 
     // liga os nos com curvas
     function wire(svg, from, to, host){
+      var k = stageScale();
       var hb = host.getBoundingClientRect();
       var a = from.getBoundingClientRect();
       var b = to.getBoundingClientRect();
-      var x1 = a.right - hb.left, y1 = a.top - hb.top + a.height / 2;
-      var x2 = b.left - hb.left,  y2 = b.top - hb.top + b.height / 2;
+      var x1 = (a.right - hb.left) / k, y1 = (a.top - hb.top + a.height / 2) / k;
+      var x2 = (b.left  - hb.left) / k, y2 = (b.top - hb.top + b.height / 2) / k;
       var mx = (x1 + x2) / 2;
       var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2);
