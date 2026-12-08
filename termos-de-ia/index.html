@@ -299,49 +299,75 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .rg-arrow.on::after{border-left-color:var(--accent)}
 
 /* ============================================================
-   5. TOOL CALLING
+   5. TOOL CALLING: tres personagens e cinco mensagens que viajam entre eles
    ============================================================ */
-.tc-brain{position:absolute;left:0;top:86px;width:330px;height:330px;border-radius:50%;
-  border:3px solid var(--line);display:grid;place-items:center;text-align:center;
-  background:rgba(255,255,255,.03);transition:all 500ms ease}
-.tc-brain.hot{border-color:var(--accent);box-shadow:0 0 70px var(--accent-soft)}
-.tc-brain span{font-family:var(--title);font-size:42px;line-height:1.02}
-.tc-brain small{display:block;margin-top:12px;font-family:var(--mono);font-size:18px;
-  color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-weight:400}
-.tc-ask{position:absolute;left:0;top:-8px;font-size:30px;font-weight:700;
-  opacity:0;transform:translateY(-16px);transition:all 420ms ease}
-.tc-ask.on{opacity:1;transform:none}
-.tc-nope{position:absolute;left:356px;top:120px;padding:18px 24px;border-radius:14px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:26px;font-weight:700;
-  opacity:0;transform:scale(.9);transition:all 400ms cubic-bezier(.16,1,.3,1)}
-.tc-nope.on{opacity:1;transform:none}
-.tc-menu{position:absolute;left:380px;top:86px;display:flex;flex-direction:column;gap:12px}
-.tc-tool{padding:16px 22px;border-radius:12px;background:rgba(255,255,255,.055);
-  border:1px solid var(--line);font-family:var(--mono);font-size:21px;color:var(--dim);
-  opacity:0;transform:translateX(-24px);transition:all 420ms cubic-bezier(.16,1,.3,1)}
-.tc-tool.on{opacity:1;transform:none}
-.tc-tool.pick{background:var(--accent);color:#07070c;border-color:var(--accent);font-weight:700;
+.tx-wrap{position:absolute;inset:0}
+.tx-actor{position:absolute;width:340px;padding:26px 28px;border-radius:22px;
+  border:2px solid var(--line);background:rgba(255,255,255,.04);
+  opacity:0;transform:translateY(18px);
+  transition:opacity 420ms ease,transform 520ms cubic-bezier(.16,1,.3,1),border-color 400ms ease,box-shadow 400ms ease}
+.tx-actor.on{opacity:1;transform:none}
+.tx-actor.hot{border-color:var(--accent);box-shadow:0 0 60px var(--accent-soft)}
+.tx-name{font-family:var(--title);font-size:42px;line-height:1;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.tx-role{margin-top:8px;font-family:var(--mono);font-size:16px;letter-spacing:.06em;
+  color:var(--dim);text-transform:uppercase}
+.tx-know{margin-top:14px;font-family:var(--mono);font-size:15px;color:rgba(255,255,255,.4)}
+.tx-think{position:absolute;left:28px;right:28px;bottom:26px;padding:14px 16px;border-radius:14px;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:22px;font-weight:700;line-height:1.25;
+  opacity:0;transform:scale(.92);transition:opacity 360ms ease,transform 460ms cubic-bezier(.16,1,.3,1)}
+.tx-think.on{opacity:1;transform:none}
+.tx-tl{margin-top:16px;font-family:var(--mono);font-size:15px;letter-spacing:.1em;
+  color:rgba(255,255,255,.4);text-transform:uppercase}
+.tx-tools{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.tx-tool{padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);font-family:var(--mono);font-size:19px;color:var(--dim);
+  opacity:0;transform:translateX(-18px);transition:all 420ms cubic-bezier(.16,1,.3,1)}
+.tx-tool.on{opacity:1;transform:none}
+.tx-tool.pick{background:var(--accent);color:#07070c;border-color:var(--accent);font-weight:700;
   box-shadow:0 0 34px var(--accent-soft)}
-.tc-call{position:absolute;left:700px;top:96px;width:560px;padding:26px 30px;border-radius:16px;
-  background:#05050a;border:1px solid var(--accent);font-family:var(--mono);font-size:24px;
-  line-height:1.65;opacity:0;transform:translateY(20px);transition:all 460ms cubic-bezier(.16,1,.3,1)}
-.tc-call.on{opacity:1;transform:none}
-.tc-call k{color:var(--accent)}
-.tc-call v{color:#3ddc97}
-.tc-call u{position:absolute;top:-15px;left:22px;background:var(--bg);padding:0 10px;
-  font-size:15px;letter-spacing:.2em;color:var(--accent);text-decoration:none;text-transform:uppercase}
-.tc-real{position:absolute;left:1330px;top:104px;width:330px;text-align:center}
-.tc-clock{width:150px;height:150px;margin:0 auto;border-radius:50%;border:3px solid var(--accent);
-  display:grid;place-items:center;font-family:var(--mono);font-size:34px;font-weight:700;
-  opacity:0;transform:scale(.8);transition:all 500ms cubic-bezier(.16,1,.3,1)}
-.tc-clock.on{opacity:1;transform:none}
-.tc-real p{margin:20px 0 0;font-family:var(--mono);font-size:18px;letter-spacing:.14em;
-  color:var(--dim);text-transform:uppercase;opacity:0;transition:opacity 420ms ease}
-.tc-real p.on{opacity:1}
-.tc-back{position:absolute;left:700px;top:358px;width:960px;padding:24px 30px;border-radius:16px;
-  background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45);font-size:28px;font-weight:700;
-  opacity:0;transform:translateY(20px);transition:all 460ms ease}
-.tc-back.on{opacity:1;transform:none}
+.tx-exec{position:absolute;left:28px;right:28px;bottom:22px;padding:10px 16px 8px;border-radius:14px;
+  border:2px dashed var(--accent);background:rgba(0,0,0,.28);
+  opacity:0;transform:translateY(14px);transition:opacity 420ms ease,transform 520ms cubic-bezier(.16,1,.3,1)}
+.tx-exec.on{opacity:1;transform:none}
+.tx-exec .x1{display:block;padding-left:22px;font-family:var(--mono);font-size:16px;color:var(--dim)}
+.tx-exec .x2{display:block;margin-top:2px;font-family:var(--title);font-size:54px;line-height:1;color:var(--accent);
+  opacity:0;transition:opacity 400ms ease}
+.tx-exec .x2.on{opacity:1}
+
+.tx-lane{position:absolute;width:354px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);
+  opacity:0;transition:opacity 300ms ease}
+.tx-lane.show{opacity:1}
+.tx-lane i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:2px;background:var(--accent);
+  box-shadow:0 0 14px var(--accent);transition:width 700ms cubic-bezier(.45,0,.2,1)}
+.tx-lane.rev i{left:auto;right:0}
+.tx-lane::after{content:"";position:absolute;right:-3px;top:-7px;border:9px solid transparent;
+  border-left-color:rgba(255,255,255,.3);transition:border-color 300ms ease}
+.tx-lane.rev::after{right:auto;left:-3px;border-left-color:transparent;border-right-color:rgba(255,255,255,.3)}
+.tx-lane.on::after{border-left-color:var(--accent)}
+.tx-lane.rev.on::after{border-left-color:transparent;border-right-color:var(--accent)}
+.tx-num{position:absolute;width:44px;height:44px;margin:-20px 0 0 -22px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;z-index:3;
+  font-family:var(--title);font-size:24px;line-height:1;color:var(--dim);
+  transition:background 300ms ease,border-color 300ms ease,color 300ms ease,box-shadow 300ms ease}
+.tx-num.on{background:var(--accent);border-color:var(--accent);color:var(--bg);box-shadow:0 0 24px var(--accent)}
+.tx-chip{position:absolute;width:354px;padding:12px 18px;border-radius:14px;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:25px;font-weight:700;line-height:1.25;
+  opacity:0;transform:translateX(-70px);
+  transition:opacity 300ms ease,transform 640ms cubic-bezier(.16,1,.3,1)}
+.tx-chip.rev{transform:translateX(70px)}
+.tx-chip.on{opacity:1;transform:none}
+.tx-chip.code{background:#05050a;border-color:var(--accent);font-family:var(--mono);font-size:19px;
+  font-weight:400;line-height:1.45;white-space:nowrap}
+.tx-chip.code u{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.14em;color:var(--accent);
+  text-decoration:none;text-transform:uppercase}
+.tx-chip.code k{color:var(--accent)}
+.tx-chip.code v{color:#3ddc97}
+.tx-chip.big{text-align:center;font-family:var(--mono);font-size:36px;color:var(--accent)}
+.tx-chip.ans{background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.45)}
+.tx-cap{position:absolute;left:0;right:0;top:462px;font-size:30px;font-weight:600;line-height:1.25;
+  color:rgba(255,255,255,.9);opacity:0;transition:opacity 220ms ease}
+.tx-cap.on{opacity:1}
+.tx-cap b{color:var(--accent);font-weight:800}
 
 /* ============================================================
    6. MCP
@@ -1066,54 +1092,119 @@ SCENES.push({
 /* ---------- 5. TOOL CALLING ---------- */
 SCENES.push({
   name: "Tool calling",
-  etapas: ["a pergunta", "escolhe a ferramenta", "escreve o pedido", "o programa executa", "ele responde"],
-  sub: "O modelo não executa nada. Ele pede, e o programa em volta executa.",
+  etapas: ["você pergunta", "ele pede a ferramenta", "o programa executa", "devolve o resultado", "ele responde"],
+  sub: "O modelo só escreve texto. Ele pede a ferramenta, e o programa em volta executa.",
   color: "#4ea8ff",
   rgb: "78,168,255",
   build: function(root){
-    var ask = put(root, "div", "tc-ask", "&ldquo;Que horas s&atilde;o em T&oacute;quio agora?&rdquo;");
+    var w = put(root, "div", "tx-wrap");
 
-    var brain = put(root, "div", "tc-brain");
-    var bs = put(brain, "div", "");
-    put(bs, "span", "", "MODELO");
-    put(bs, "small", "", "s&oacute; escreve texto");
-
-    var nope = put(root, "div", "tc-nope", "n&atilde;o tenho rel&oacute;gio");
-
-    var menu = put(root, "div", "tc-menu");
+    function actor(left, top, h, name, role){
+      var a = put(w, "div", "tx-actor");
+      a.style.left = left + "px"; a.style.top = top + "px"; a.style.height = h + "px";
+      put(a, "div", "tx-name", name);
+      put(a, "div", "tx-role", role);
+      return a;
+    }
+    var voce  = actor(0,    70, 350, "Voc&ecirc;", "quem pergunta");
+    var mod   = actor(718,  70, 350, "Modelo", "s&oacute; escreve texto");
+    put(mod, "div", "tx-know", "sabe quais ferramentas existem");
+    var think = put(mod, "div", "tx-think", "&ldquo;n&atilde;o sei que horas s&atilde;o agora&rdquo;");
+    var prog  = actor(1436, 0,  440, "Programa", "o app em volta do modelo");
+    put(prog, "div", "tx-tl", "ferramentas dispon&iacute;veis");
+    var tl = put(prog, "div", "tx-tools");
     var tools = ["relogio(cidade)", "calculadora(expr)", "buscar_web(termo)"];
     var tn = [];
-    for (var i = 0; i < tools.length; i++) tn.push(put(menu, "div", "tc-tool", tools[i]));
+    for (var i = 0; i < tools.length; i++) tn.push(put(tl, "div", "tx-tool", tools[i]));
+    var exec = put(prog, "div", "tx-exec");
+    put(exec, "span", "x1", "executa relogio(Tokyo)");
+    var res = put(exec, "span", "x2", "03:47");
 
-    var call = put(root, "div", "tc-call",
-      '{<br>&nbsp;&nbsp;<k>"tool"</k>: <v>"relogio"</v>,<br>' +
-      '&nbsp;&nbsp;<k>"args"</k>: { <k>"cidade"</k>: <v>"Tokyo"</v> }<br>}');
-    put(call, "u", "", "o que ele escreve de verdade");
+    // quatro trilhos: pergunta e pedido vao pela linha de cima, resultado e resposta voltam pela de baixo
+    function lane(x, y, rev){
+      var l = put(w, "div", "tx-lane" + (rev ? " rev" : ""));
+      l.style.left = x + "px"; l.style.top = y + "px";
+      put(l, "i", "");
+      return l;
+    }
+    function num(x, y, n){
+      var d = put(w, "div", "tx-num", String(n));
+      d.style.left = x + "px"; d.style.top = (y + 2) + "px";
+      return d;
+    }
+    function chip(x, laneY, cls, html, rev){
+      var c = put(w, "div", "tx-chip " + cls + (rev ? " rev" : ""), html);
+      c.style.left = x + "px"; c.style.bottom = (576 - (laneY - 30)) + "px";
+      return c;
+    }
+    var UP = 190, DN = 360, XA = 352, XB = 1070;
+    var lA = lane(XA, UP, false), nA = num(XA + 177, UP, 1);
+    var lB = lane(XB, UP, false), nB = num(XB + 177, UP, 2);
+    var lC = lane(XB, DN, true),  nC = num(XB + 177, DN, 4);
+    var lD = lane(XA, DN, true),  nD = num(XA + 177, DN, 5);
+    // o numero 3 mora dentro do programa, onde a ferramenta roda
+    var n3 = put(exec, "div", "tx-num", "3");
+    n3.style.left = "0px"; n3.style.top = "0px";
 
-    var real = put(root, "div", "tc-real");
-    var clock = put(real, "div", "tc-clock", "03:47");
-    put(real, "p", "", "o programa executa<br>e devolve o valor real");
+    var cA = chip(XA, UP, "", "&ldquo;Que horas s&atilde;o em T&oacute;quio agora?&rdquo;", false);
+    var cB = chip(XB, UP, "code",
+      '<u>o pedido (formato simplificado)</u>{ <k>"tool"</k>: <v>"relogio"</v>,<br>&nbsp;&nbsp;<k>"cidade"</k>: <v>"Tokyo"</v> }', false);
+    var cC = chip(XB, DN, "big", "03:47", true);
+    var cD = chip(XA, DN, "ans", "Em T&oacute;quio agora s&atilde;o 03:47 da manh&atilde;.", true);
 
-    var back = put(root, "div", "tc-back", "&ldquo;Em T&oacute;quio agora s&atilde;o 03:47 da manh&atilde;.&rdquo;");
+    var cap = put(w, "div", "tx-cap");
+    function say(html){
+      cap.classList.remove("on");
+      setTimeout(function(){ cap.innerHTML = html; cap.classList.add("on"); }, 230);
+    }
+    function send(l, n, c){ l.classList.add("show"); on(l); on(n); on(c); }
 
     var p = put(root, "div", "punch");
     put(p, "i", "");
-    put(p, "span", "", "Ele n&atilde;o executa, ele <b>pede</b>. Quem roda &eacute; o c&oacute;digo em volta dele.");
+    put(p, "span", "", "O modelo <b>pede</b> e l&ecirc; o resultado. Quem <b>executa</b> &eacute; o programa em volta dele.");
+    put(root, "div", "note", "exemplo ilustrativo, o formato do pedido varia");
+    var note = root.lastChild; note.style.opacity = "0"; note.style.transition = "opacity 500ms ease";
 
     var t = new Timeline();
-    t.etapa(400, 0); t.etapa(1420, 1); t.etapa(2720, 2); t.etapa(3620, 3); t.etapa(4720, 4);
-    t.at(400,  function(){ on(ask); });
-    t.at(1000, function(){ on(nope); });
-    t.at(1700, function(){ off(nope); });
+    // etapas da esteira: a bolinha chega 480ms depois de sair, junto com a coisa que aparece
+    t.etapa(1400, 0); t.etapa(2820, 1); t.etapa(4720, 2); t.etapa(6420, 3); t.etapa(8020, 4);
+
+    t.at(300,  function(){ on(voce); });
+    t.at(450,  function(){ on(mod); });
+    t.at(600,  function(){ on(prog); });
     for (var j = 0; j < tn.length; j++){
-      (function(node, idx){ t.at(1900 + idx * 200, function(){ on(node); }); })(tn[j], j);
+      (function(node, idx){ t.at(900 + idx * 160, function(){ on(node); }); })(tn[j], j);
     }
-    t.at(2700, function(){ tn[0].classList.add("pick"); brain.classList.add("hot"); });
-    t.at(3200, function(){ on(call); });
-    t.at(4100, function(){ on(clock); });
-    t.at(4500, function(){ on(real.querySelector("p")); });
-    t.at(5200, function(){ on(back); });
-    t.at(5900, function(){ on(p); });
+    // 1. voce pergunta
+    t.at(1400, function(){
+      lA.classList.add("show"); lB.classList.add("show"); lC.classList.add("show"); lD.classList.add("show");
+      voce.classList.add("hot"); send(lA, nA, cA);
+      say("Voc&ecirc; pergunta uma coisa que o modelo <b>n&atilde;o sabe sozinho</b>: a hora de agora.");
+    });
+    t.at(2300, function(){ voce.classList.remove("hot"); mod.classList.add("hot"); on(think); });
+    // 2. ele pede a ferramenta
+    t.at(3300, function(){
+      send(lB, nB, cB);
+      say("Ele n&atilde;o sabe a hora. Ent&atilde;o <b>escreve um pedido</b>: qual ferramenta e com quais dados.");
+    });
+    t.at(3900, function(){ tn[0].classList.add("pick"); });
+    // 3. o programa executa
+    t.at(5200, function(){
+      mod.classList.remove("hot"); prog.classList.add("hot"); on(exec); on(n3);
+      say("O programa em volta <b>l&ecirc; o pedido e executa</b> a ferramenta de verdade.");
+    });
+    t.at(5800, function(){ on(res); });
+    // 4. devolve o resultado
+    t.at(6900, function(){
+      send(lC, nC, cC);
+      say("O programa <b>devolve o resultado</b> para o modelo.");
+    });
+    // 5. ele responde
+    t.at(8500, function(){
+      prog.classList.remove("hot"); mod.classList.add("hot"); send(lD, nD, cD); voce.classList.add("hot");
+      say("Com o dado real na m&atilde;o, o modelo <b>escreve a resposta</b>.");
+    });
+    t.at(9600, function(){ on(p); note.style.opacity = "1"; });
     return t;
   }
 });
