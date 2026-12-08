@@ -2,7 +2,7 @@
 
 Esta pasta tem a página que aparece no vídeo. Um arquivo `index.html` só, que você abre com dois cliques. Sem servidor, sem instalar nada, sem conta em lugar nenhum.
 
-São nove termos, cada um com uma animação que mostra a ideia em vez de definir com palavra difícil. Serve para assistir, e serve para você usar: se precisar explicar RAG ou MCP para alguém do seu time, abre a página e deixa a animação falar.
+São nove termos, cada um com uma animação que mostra a ideia em vez de definir com palavra difícil. No alto da tela, uma esteira com uma bolinha mostra cada etapa do termo, uma de cada vez, como numa máquina. Serve para assistir, e serve para você usar: se precisar explicar RAG ou MCP para alguém do seu time, abre a página e deixa a animação falar.
 
 ---
 

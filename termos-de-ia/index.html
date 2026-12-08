@@ -39,9 +39,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 
 /* ---------- palco ---------- */
-#fit{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#fit{position:fixed;inset:0;overflow:hidden;background:#000}
+/* o palco tem layout fixo de 1920x1080; ancora o centro dele no centro da janela
+   e a escala gira em torno desse ponto (grid/flex nao serve: transborda em janela menor) */
 #stage{
-  position:relative;width:1920px;height:1080px;flex:none;
+  position:absolute;left:50%;top:50%;margin:-540px 0 0 -960px;width:1920px;height:1080px;flex:none;
   background:
     radial-gradient(1100px 760px at 50% 44%,var(--accent-soft),transparent 62%),
     radial-gradient(900px 600px at 88% 92%,rgba(255,255,255,.04),transparent 60%),
@@ -80,6 +82,41 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 #head.in #term{animation:rise 740ms cubic-bezier(.16,1,.3,1) both}
 #head.in #sub{animation:rise 740ms 120ms cubic-bezier(.16,1,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+
+/* ---------- esteira de etapas (a "maquina") ---------- */
+#machine{position:absolute;left:560px;right:72px;top:46px;height:116px;z-index:30;
+  opacity:0;transform:translateY(-16px);
+  transition:opacity 500ms ease,transform 600ms cubic-bezier(.16,1,.3,1)}
+#machine.show{opacity:1;transform:none}
+.mm-rail{position:absolute;left:110px;right:110px;top:0;bottom:0}
+.mm-track{position:absolute;left:0;right:0;top:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.mm-fill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),#fff);box-shadow:0 0 16px var(--accent);
+  transition:width 520ms cubic-bezier(.45,0,.2,1)}
+.mm-ball{position:absolute;left:0;top:36px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--accent));box-shadow:0 0 22px var(--accent);
+  transition:left 520ms cubic-bezier(.45,0,.2,1)}
+.mm-st{position:absolute;top:8px;width:56px;height:56px;margin-left:-28px;border-radius:50%;
+  background:var(--bg);border:3px solid rgba(255,255,255,.2);display:grid;place-items:center;
+  font-family:var(--title);font-size:27px;line-height:1;color:rgba(255,255,255,.4);
+  transition:background 260ms ease,border-color 260ms ease,color 260ms ease,box-shadow 260ms ease}
+.mm-st.done{border-color:var(--accent);color:var(--accent)}
+.mm-st.on{background:var(--accent);border-color:var(--accent);color:var(--bg);
+  box-shadow:0 0 30px var(--accent);animation:mmstamp 520ms cubic-bezier(.2,1.4,.4,1) 1}
+.mm-st::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--accent);opacity:0}
+.mm-st.on::after{animation:mmring 700ms ease-out 1 both}
+.mm-st s{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;
+  background:var(--accent);opacity:0;pointer-events:none}
+.mm-st.on s{animation:mmspark 640ms ease-out 1 both}
+@keyframes mmstamp{0%{transform:scale(.8)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes mmring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes mmspark{0%{opacity:1;transform:rotate(var(--a)) translateX(30px)}
+  100%{opacity:0;transform:rotate(var(--a)) translateX(68px)}}
+.mm-lb{position:absolute;top:74px;transform:translateX(-50%);text-align:center;
+  font-family:var(--mono);font-size:19px;font-weight:600;line-height:1.15;letter-spacing:.04em;
+  text-transform:uppercase;color:rgba(255,255,255,.34);transition:color 300ms ease}
+.mm-lb.done{color:rgba(255,255,255,.62)}
+.mm-lb.on{color:#fff}
 
 /* ---------- area da cena ---------- */
 #scene{position:absolute;left:72px;right:72px;top:392px;bottom:112px;z-index:20}
@@ -433,7 +470,7 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
 .al-bar{height:100%;width:0;background:var(--accent);box-shadow:0 0 20px var(--accent);
   transition:width 900ms cubic-bezier(.16,1,.3,1)}
 .al-pct{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--accent);flex:none;min-width:3.4em;text-align:right}
-.al-stamp{position:absolute;right:34px;bottom:-26px;padding:13px 26px;border-radius:11px;
+.al-stamp{position:absolute;right:34px;bottom:-66px;padding:13px 26px;border-radius:11px;
   font-family:var(--title);font-size:36px;letter-spacing:2px;
   opacity:0;transform:scale(1.5) rotate(-7deg);transition:all 420ms cubic-bezier(.16,1,.3,1)}
 .al-stamp.on{opacity:1;transform:rotate(-7deg)}
@@ -482,6 +519,8 @@ body{font-family:var(--sans);color:var(--fg);-webkit-font-smoothing:antialiased}
       <p id="sub"></p>
     </div>
 
+    <div id="machine"></div>
+
     <div id="scene"></div>
 
     <div id="hint">&larr; &rarr; navega &nbsp;·&nbsp; R repete a anima&ccedil;&atilde;o &nbsp;·&nbsp; 1-9 pula para um termo</div>
@@ -526,6 +565,10 @@ Timeline.prototype.at = function(ms, fn){
   if (ms > this.dur) this.dur = ms;
   return this;
 };
+// acende a etapa k da esteira de cima, no instante ms
+Timeline.prototype.etapa = function(ms, k){
+  return this.at(ms, function(){ stp(k); });
+};
 
 var stage   = document.getElementById("stage");
 var sceneEl = document.getElementById("scene");
@@ -536,6 +579,7 @@ var numEl   = document.getElementById("bigNum");
 var ofNEl   = document.getElementById("ofN");
 var fillEl  = document.getElementById("barFill");
 var hintEl  = document.getElementById("hint");
+var machineEl = document.getElementById("machine");
 
 var current = 0;      // indice da cena atual
 var tl = null;        // timeline da cena atual
@@ -559,6 +603,74 @@ function put(parent, tag, cls, html){
 }
 function on(node){ if (node) node.classList.add("on"); }
 function off(node){ if (node) node.classList.remove("on"); }
+
+/* ---------- a esteira de etapas ---------- */
+// Uma bolinha rola de estacao em estacao. Cada estacao e uma etapa do termo:
+// ela acende, carimba o numero e solta faiscas UMA vez. Nada fica em loop;
+// no fim a bolinha para na ultima etapa e a esteira fica parada, acesa.
+var MACH = null;
+function stp(k){ if (MACH) MACH.go(k); }
+
+function buildMachine(labels){
+  machineEl.classList.remove("show");
+  machineEl.innerHTML = "";
+  MACH = null;
+  if (!labels || !labels.length){ machineEl.style.display = "none"; return; }
+  machineEl.style.display = "block";
+
+  var n = labels.length;
+  var railW = 1288 - 220;                       // largura util da esteira, sem escala
+  var gap = n > 1 ? railW / (n - 1) : railW;
+  var lbW = Math.min(300, Math.floor(gap) - 14);
+
+  var rail = put(machineEl, "div", "mm-rail");
+  var track = put(rail, "div", "mm-track");
+  var fill = put(track, "div", "mm-fill");
+  var ball = put(rail, "div", "mm-ball");
+  var st = [], lb = [];
+  for (var i = 0; i < n; i++){
+    var pct = n > 1 ? (i / (n - 1)) * 100 : 0;
+    var s = put(rail, "div", "mm-st", String(i + 1));
+    s.style.left = pct + "%";
+    for (var a = 0; a < 6; a++){
+      var sp = put(s, "s", "");
+      sp.style.setProperty("--a", (a * 60 + 30) + "deg");
+    }
+    var l = put(rail, "div", "mm-lb");
+    l.textContent = labels[i];
+    l.style.left = pct + "%";
+    l.style.width = lbW + "px";
+    st.push(s); lb.push(l);
+  }
+
+  var target = -1;   // para onde a bolinha foi mandada
+  var lit = -1;      // ultima estacao em que ela chegou
+  function arrive(i){
+    if (i <= lit) return;
+    lit = i;
+    for (var j = 0; j < i; j++){
+      st[j].classList.remove("on"); st[j].classList.add("done");
+      lb[j].classList.remove("on"); lb[j].classList.add("done");
+    }
+    st[i].classList.add("on");
+    lb[i].classList.add("on");
+  }
+  MACH = {
+    go: function(i){
+      if (i < 0 || i >= n || i <= target) return;
+      target = i;
+      var pct = n > 1 ? (i / (n - 1)) * 100 : 0;
+      ball.style.left = pct + "%";
+      fill.style.width = pct + "%";
+      // a estacao anterior continua acesa enquanto a bolinha rola;
+      // a nova acende quando a bolinha chega nela
+      if (i === 0) arrive(0);
+      else setTimeout(function(){ arrive(i); }, 480);
+    }
+  };
+  void machineEl.offsetWidth;
+  machineEl.classList.add("show");
+}
 
 /* ---------- poeira de fundo ---------- */
 var dust = document.getElementById("dust");
@@ -632,6 +744,7 @@ SCENES.push({
 /* ---------- 1. TOKEN ---------- */
 SCENES.push({
   name: "Token",
+  etapas: ["o texto entra", "é cortado em pedaços", "cada pedaço é 1 token", "palavra rara vira vários"],
   sub: "O pedaço de texto que o modelo realmente lê. E o que você paga.",
   color: "#ff3d8b",
   rgb: "255,61,139",
@@ -682,6 +795,7 @@ SCENES.push({
     put(w, "div", "note", "exemplo ilustrativo: cada modelo tem o seu tokenizador e corta diferente");
 
     var t = new Timeline();
+    t.etapa(0, 0); t.etapa(120, 1); t.etapa(770, 2); t.etapa(1250 + bx.length * 230 + 1100 - 480, 3);
     t.at(600,  function(){ line.classList.add("tk-cut");
                            for (var z = 0; z < spans.length; z++) spans[z].style.transform = "translateX(" + (z * 11) + "px)"; });
     for (var m = 0; m < bx.length; m++){
@@ -700,6 +814,7 @@ SCENES.push({
 /* ---------- 2. JANELA DE CONTEXTO ---------- */
 SCENES.push({
   name: "Janela de contexto",
+  etapas: ["a conversa entra", "a janela enche", "o mais antigo sai", "entra mensagem nova"],
   sub: "Tudo que ele consegue ler de uma vez. O que sai da janela, ele não sabe mais.",
   color: "#ff8f3d",
   rgb: "255,143,61",
@@ -743,6 +858,7 @@ SCENES.push({
       })(bricks[j], j);
     }
     var after = 500 + bricks.length * 330;
+    t.etapa(500, 0); t.etapa(after - 810, 1); t.etapa(after + 320, 2); t.etapa(after + 2420, 3);
     // os dois mais antigos envelhecem, caem, e o empilhamento encolhe
     t.at(after + 300,  function(){ bricks[0].classList.add("old"); });
     t.at(after + 800,  function(){ bricks[0].classList.add("gone"); on(g1); });
@@ -764,6 +880,7 @@ SCENES.push({
 /* ---------- 3. EMBEDDING ---------- */
 SCENES.push({
   name: "Embedding",
+  etapas: ["as palavras entram", "viram coordenadas", "formam grupos", "perto = parecido"],
   sub: "Transforma significado em coordenada. Coisas parecidas ficam perto.",
   color: "#a855f7",
   rgb: "168,85,247",
@@ -825,6 +942,7 @@ SCENES.push({
     for (var k = 0; k < keys.length; k++){
       (function(node, idx){ t.at(400 + idx * 130, function(){ on(node); }); })(dots[keys[k]], k);
     }
+    t.etapa(400, 0); t.etapa(400 + keys.length * 130 + 20, 1); t.etapa(400 + keys.length * 130 + 1020, 2); t.etapa(400 + keys.length * 130 + 1720, 3);
     // migra para os clusters
     t.at(400 + keys.length * 130 + 500, function(){
       for (var z = 0; z < keys.length; z++){
@@ -874,6 +992,7 @@ SCENES.push({
 /* ---------- 4. RAG ---------- */
 SCENES.push({
   name: "RAG",
+  etapas: ["a pergunta", "busca nos docs", "trechos que servem", "o modelo lê", "resposta com fonte"],
   sub: "Busca antes de responder. O modelo não aprendeu a resposta, ele leu na hora.",
   color: "#3ddc97",
   rgb: "61,220,151",
@@ -929,6 +1048,7 @@ SCENES.push({
     put(p, "span", "", "Tirar a pergunta do <b>que ele decorou</b> e colocar no <b>que voc&ecirc; tem escrito</b>.");
 
     var t = new Timeline();
+    t.etapa(500, 0); t.etapa(620, 1); t.etapa(1820, 2); t.etapa(2920, 3); t.etapa(3520, 4);
     t.at(500, function(){ q.style.borderColor = "var(--accent)"; });
     t.at(1100, function(){ dnodes[1].classList.add("hit"); });
     t.at(1400, function(){ dnodes[3].classList.add("hit"); });
@@ -946,6 +1066,7 @@ SCENES.push({
 /* ---------- 5. TOOL CALLING ---------- */
 SCENES.push({
   name: "Tool calling",
+  etapas: ["a pergunta", "escolhe a ferramenta", "escreve o pedido", "o programa executa", "ele responde"],
   sub: "O modelo não executa nada. Ele pede, e o programa em volta executa.",
   color: "#4ea8ff",
   rgb: "78,168,255",
@@ -980,6 +1101,7 @@ SCENES.push({
     put(p, "span", "", "Ele n&atilde;o executa, ele <b>pede</b>. Quem roda &eacute; o c&oacute;digo em volta dele.");
 
     var t = new Timeline();
+    t.etapa(400, 0); t.etapa(1420, 1); t.etapa(2720, 2); t.etapa(3620, 3); t.etapa(4720, 4);
     t.at(400,  function(){ on(ask); });
     t.at(1000, function(){ on(nope); });
     t.at(1700, function(){ off(nope); });
@@ -999,6 +1121,7 @@ SCENES.push({
 /* ---------- 6. MCP ---------- */
 SCENES.push({
   name: "MCP",
+  etapas: ["cada par na mão", "um padrão no meio", "todos ligados nele", "o que o servidor oferece"],
   sub: "Model Context Protocol: um padrão aberto para ligar modelo e ferramenta.",
   color: "#22d3ee",
   rgb: "34,211,238",
@@ -1066,6 +1189,7 @@ SCENES.push({
 
     var t = new Timeline();
     var tangle = [], neat = [];
+    t.etapa(500, 0); t.etapa(2220, 1); t.etapa(2820, 2); t.etapa(3820, 3);
     // fase 1: cada app ligado na mao em cada servico
     t.at(300, function(){
       svg1.innerHTML = ""; tangle = [];
@@ -1103,6 +1227,7 @@ SCENES.push({
 /* ---------- 7. AGENTE ---------- */
 SCENES.push({
   name: "Agente",
+  etapas: ["o objetivo", "roda os testes", "lê o erro", "corrige", "roda de novo", "objetivo cumprido"],
   sub: "Não é uma resposta, é um ciclo. Ele olha o resultado e decide o passo seguinte.",
   color: "#fbbf24",
   rgb: "251,191,36",
@@ -1175,6 +1300,9 @@ SCENES.push({
       });
     }
     for (var L = 0; L < 4; L++) cycle(L);
+    t.etapa(0, 0);
+    for (var E = 0; E < 4; E++) t.etapa(E === 0 ? 20 : 500 + E * 2000 - 480, E + 1);
+    t.etapa(500 + 4 * 2000 + 200 - 480, 5);
     t.at(500 + 4 * 2000 + 200, function(){
       for (var z = 0; z < sn.length; z++) sn[z].classList.remove("hot");
       on(cmp);
@@ -1187,6 +1315,7 @@ SCENES.push({
 /* ---------- 8. SKILL ---------- */
 SCENES.push({
   name: "Skill",
+  etapas: ["só o índice carrega", "a tarefa chega", "abre a skill certa", "arquivos só se precisar"],
   sub: "Uma pasta de instruções que ele abre só quando a tarefa pede.",
   color: "#fb7185",
   rgb: "251,113,133",
@@ -1231,6 +1360,7 @@ SCENES.push({
     put(p, "span", "", "Conhecimento que fica <b>fora</b> da janela de contexto, at&eacute; precisar.");
 
     var t = new Timeline();
+    t.etapa(400, 0); t.etapa(1020, 1); t.etapa(1820, 2); t.etapa(3120, 3);
     t.at(400, function(){ on(tn[0]); for (var z = 0; z < fn.length; z++) fn[z].classList.add("lit"); });
     t.at(1500, function(){ on(task); });
     t.at(2300, function(){
@@ -1250,6 +1380,7 @@ SCENES.push({
 /* ---------- 9. ALUCINACAO ---------- */
 SCENES.push({
   name: "Alucinação",
+  etapas: ["duas perguntas", "escreve com confiança", "um certo, um inventado", "como reduzir"],
   sub: "Ele não sabe quando não sabe. A confiança do texto não mede a verdade.",
   color: "#f43f5e",
   rgb: "244,63,94",
@@ -1286,6 +1417,7 @@ SCENES.push({
     put(p, "span", "", "Os dois textos t&ecirc;m a <b>mesma cara de certeza</b>. S&oacute; um est&aacute; certo.");
 
     var t = new Timeline();
+    t.etapa(400, 0); t.etapa(920, 1); t.etapa(2520, 2); t.etapa(4520, 3);
     t.at(400,  function(){ on(c1); });
     t.at(800,  function(){ on(c2); });
     t.at(1400, function(){ b1.style.width = "96%"; p1.textContent = "96%"; });
@@ -1375,6 +1507,7 @@ function play(){
   var host = (sc.chrome === false) ? sceneEl : sceneEl;
   sceneEl.style.display = "block";
   sceneEl.innerHTML = "";
+  buildMachine(sc.chrome === false ? null : sc.etapas);
   tl = sc.build(sceneEl);
   t0 = performance.now();
 }
